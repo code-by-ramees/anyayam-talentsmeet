@@ -29,6 +29,12 @@
                     @endif
                 </form>
 
+                <a href="{{ route('admin.registrations.matrix-pdf', ['group_id' => request('group_id'), 'stage_type' => request('stage_type', 'stage'), 'section_id' => request('section_id')]) }}"
+                    target="_blank"
+                    class="btn btn-outline-dark shadow-sm rounded-pill px-3 py-2 fw-semibold">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> PDF Matrix Sheet
+                </a>
+
                 <a href="{{ route('admin.registrations.create') }}"
                     class="btn btn-teal text-white shadow-sm rounded-pill px-3 py-2 fw-semibold"
                     style="background-color: #9b111e;">

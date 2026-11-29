@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Matrix PDF — {{ $festName }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 8mm;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Manjari', sans-serif;
+            background: #f1f5f9;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+
+        .toolbar {
+            background: #0c0c0e;
+            color: #fff;
+            border-bottom: 3px solid #9b111e;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sheet-page {
+            background: #ffffff;
+            margin: 18px auto;
+            padding: 14px 16px;
+            max-width: 1200px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+            border-radius: 6px;
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid #000;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .matrix-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+            font-size: 11px;
+        }
+
+        table.matrix-table th,
+        table.matrix-table td {
+            border: 1.2px solid #000;
+            padding: 3px 5px;
+            vertical-align: middle;
+        }
+
+        /* Top-left merged PROGRAMS cell */
+        .programs-corner {
+            text-align: right;
+            vertical-align: bottom !important;
+            font-weight: 800;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            background: #f8fafc;
+            padding: 6px 8px !important;
+        }
+
+        .sub-col-header {
+            background: #f8fafc;
+            font-weight: 800;
+            text-align: center;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .col-no {
+            width: 28px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .col-name {
+            min-width: 145px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .col-chest {
+            width: 58px;
+            text-align: center;
+            font-weight: 700;
+            font-family: monospace;
+            white-space: nowrap;
+        }
+
+        /* Vertical rotated program headers matching Excel sheet */
+        .prog-header {
+            background: #ffffff;
+            padding: 4px 2px !important;
+            text-align: center;
+            vertical-align: bottom !important;
+            width: 26px;
+            min-width: 24px;
+            height: 135px;
+        }
+
+        .vertical-text {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            white-space: nowrap;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.15;
+            margin: 0 auto;
+            max-height: 128px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: 'Plus Jakarta Sans', 'Manjari', sans-serif;
+        }
+
+        .tick-cell {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: #000;
+            padding: 2px !important;
+        }
+
+        .total-row td {
+            background: #f8fafc;
+            font-weight: 800;
+            font-size: 10.5px;
+            text-align: center;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .sheet-page {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .sheet-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .matrix-wrap {
+                overflow: visible !important;
+            }
+            table.matrix-table {
+                font-size: 9.5px;
+            }
+            .prog-header {
+                height: 120px;
+                width: 22px;
+                min-width: 20px;
+            }
+            .vertical-text {
+                font-size: 9px;
+                max-height: 114px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Control Toolbar (Hidden in PDF/Print) -->
+    <div class="toolbar no-print py-2 px-3 shadow-sm">
+        <div class="container-fluid">
+            <form method="GET" action="{{ route('admin.registrations.matrix-pdf') }}" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <a href="{{ route('admin.registrations.index') }}" class="btn btn-sm btn-outline-light rounded-pill px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <select name="group_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="all" {{ $selectedGroupId === 'all' ? 'selected' : '' }}>All Groups (Separate PDF Pages)</option>
+                        @foreach($allGroups as $grp)
+                            <option value="{{ $grp->id }}" {{ (string) $selectedGroupId === (string) $grp->id ? 'selected' : '' }}>
+                                {{ $grp->name }} ({{ $grp->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-md-2 col-sm-6">
+                    <select name="stage_type" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="stage" {{ $stageType === 'stage' ? 'selected' : '' }}>Stage Programs</option>
+                        <option value="non_stage" {{ $stageType === 'non_stage' ? 'selected' : '' }}>Non-Stage Programs</option>
+                        <option value="all" {{ $stageType === 'all' ? 'selected' : '' }}>All (Stage + Non-Stage)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 col-sm-6">
+                    <select name="section_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Sections</option>
+                        @foreach($sections as $sec)
+                            <option value="{{ $sec->id }}" {{ (string) $sectionId === (string) $sec->id ? 'selected' : '' }}>
+                                {{ $sec->name }} ({{ $sec->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-auto ms-auto d-flex align-items-center gap-2">
+                    <span class="small text-white-50 d-none d-lg-inline">
+                        Tip: In print dialog choose <strong>Save as PDF</strong> (Landscape)
+                    </span>
+                    <button type="button" onclick="window.print()" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" style="background-color: #9b111e; border-color: #9b111e;">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download / Print PDF
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @php
+        $stageLabel = $stageType === 'stage'
+            ? 'STAGE PROGRAMS'
+            : ($stageType === 'non_stage' ? 'NON-STAGE PROGRAMS' : 'ALL PROGRAMS');
+    @endphp
+
+    @forelse($sheets as $sheet)
+        @php
+            $group = $sheet['group'];
+            $members = $sheet['members'];
+            $regMap = $sheet['regMap'];
+        @endphp
+
+        <div class="sheet-page">
+            <!-- Header Info -->
+            <div class="sheet-header">
+                <div>
+                    <div class="fw-bold text-uppercase" style="font-size: 11px; color: #475569;">
+                        {{ $festName }} &bull; {{ $collegeName }}
+                    </div>
+                    <div class="fw-extrabold" style="font-size: 17px;">
+                        GROUP: {{ strtoupper($group->name) }}
+                        <span style="font-size: 12px; font-family: monospace; border: 1px solid #000; padding: 1px 6px; margin-left: 4px;">
+                            {{ $group->code }}
+                        </span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-extrabold" style="font-size: 13px; color: #9b111e;">
+                        {{ $stageLabel }}
+                        @if($selectedSection)
+                            &bull; {{ strtoupper($selectedSection->name) }}
+                        @endif
+                    </div>
+                    <div style="font-size: 11px; color: #334155;">
+                        Students: <strong>{{ $members->count() }}</strong> &bull;
+                        Programs: <strong>{{ $programs->count() }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            @if($programs->isEmpty())
+                <div class="alert alert-warning text-center my-4">
+                    No {{ strtolower($stageLabel) }} found for the selected filter.
+                </div>
+            @elseif($members->isEmpty())
+                <div class="alert alert-info text-center my-4">
+                    No students found in <strong>{{ $group->name }}</strong> for this section.
+                </div>
+            @else
+                <div class="matrix-wrap">
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th colspan="3" class="programs-corner">PROGRAMS &rarr;</th>
+                                @foreach($programs as $prog)
+                                    <th rowspan="2" class="prog-header" title="{{ $prog->name }} ({{ $prog->code }})">
+                                        <div class="vertical-text">{{ $prog->name }}</div>
+                                    </th>
+                                @endforeach
+                            </tr>
+                            <tr>
+                                <th class="sub-col-header col-no">NO</th>
+                                <th class="sub-col-header col-name" style="text-align: left; padding-left: 6px;">NAME</th>
+                                <th class="sub-col-header col-chest">CHEST NO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($members as $index => $member)
+                                <tr>
+                                    <td class="col-no">{{ $index + 1 }}</td>
+                                    <td class="col-name">{{ $member->name }}</td>
+                                    <td class="col-chest">{{ $member->chest_number ?: '—' }}</td>
+                                    @foreach($programs as $prog)
+                                        <td class="tick-cell">
+                                            @if(isset($regMap[$member->id][$prog->id]))
+                                                &#10003;
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="3" style="text-align: right; padding-right: 8px;">TOTAL PARTICIPANTS</td>
+                                @foreach($programs as $prog)
+                                    @php
+                                        $progCount = 0;
+                                        foreach ($members as $m) {
+                                            if (isset($regMap[$m->id][$prog->id])) {
+                                                $progCount++;
+                                            }
+                                        }
+                                    @endphp
+                                    <td>{{ $progCount > 0 ? $progCount : '' }}</td>
+                                @endforeach
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            @endif
+        </div>
+    @empty
+        <div class="container py-5 text-center text-muted">
+            No active groups found.
+        </div>
+    @endforelse
+
+</body>
+</html>

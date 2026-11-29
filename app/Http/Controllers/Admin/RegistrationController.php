@@ -252,4 +252,88 @@ class RegistrationController extends Controller
             'members' => $memberData,
         ]);
     }
+
+    /**
+     * Printable / Save-as-PDF Matrix Sheet (Groups x Stage/Non-Stage Programs x Students)
+     */
+    public function matrixPdf(Request $request)
+    {
+        $festName = Setting::get('fest_name', "Masa Talents' Meet 26");
+        $collegeName = Setting::get('college_name', "Shamsul Ulama Islamic & Arts College");
+
+        $allGroups = Group::where('status', 'active')->orderBy('name')->get();
+        $sections = Section::where('status', true)->orderBy('name')->get();
+
+        $selectedGroupId = $request->query('group_id', $allGroups->first()?->id ? (string) $allGroups->first()->id : 'all');
+        $stageType = $request->query('stage_type', 'stage'); // 'stage', 'non_stage', 'all'
+        $sectionId = $request->query('section_id');
+
+        $programsQuery = Program::with('section')
+            ->where('status', '!=', 'cancelled');
+
+        if (in_array($stageType, ['stage', 'non_stage'])) {
+            $programsQuery->where('stage_type', $stageType);
+        }
+
+        if ($sectionId) {
+            $programsQuery->where('section_id', $sectionId);
+        }
+
+        $programs = $programsQuery->orderBy('section_id')->orderBy('name')->get();
+        $programIds = $programs->pluck('id')->toArray();
+
+        $targetGroups = ($selectedGroupId === 'all')
+            ? $allGroups
+            : $allGroups->where('id', (int) $selectedGroupId)->values();
+
+        $selectedSection = $sectionId ? $sections->firstWhere('id', (int) $sectionId) : null;
+        $isSelectedSectionGeneral = $selectedSection && (
+            strtolower($selectedSection->name) === 'general' || strtoupper($selectedSection->code) === 'GEN'
+        );
+
+        $sheets = $targetGroups->map(function ($group) use ($sectionId, $isSelectedSectionGeneral, $programIds) {
+            $membersQuery = Member::with('section')->where('group_id', $group->id);
+            if ($sectionId && !$isSelectedSectionGeneral) {
+                $membersQuery->where('section_id', (int) $sectionId);
+            }
+
+            $members = $membersQuery->get()
+                ->sortBy(function ($m) {
+                    $chest = trim((string) ($m->chest_number ?? ''));
+                    if ($chest !== '' && is_numeric($chest)) {
+                        return sprintf('0_%010d_%s', (int) $chest, $m->name);
+                    }
+                    return sprintf('1_%s_%s', $chest ?: 'ZZZZ', $m->name);
+                })
+                ->values();
+
+            $registrations = ProgramRegistration::where('group_id', $group->id)
+                ->whereIn('program_id', $programIds)
+                ->get(['member_id', 'program_id']);
+
+            $regMap = [];
+            foreach ($registrations as $reg) {
+                $regMap[$reg->member_id][$reg->program_id] = true;
+            }
+
+            return [
+                'group' => $group,
+                'members' => $members,
+                'regMap' => $regMap,
+            ];
+        });
+
+        return view('admin.registrations.matrix-pdf', compact(
+            'festName',
+            'collegeName',
+            'allGroups',
+            'sections',
+            'programs',
+            'sheets',
+            'selectedGroupId',
+            'stageType',
+            'sectionId',
+            'selectedSection'
+        ));
+    }
 }
