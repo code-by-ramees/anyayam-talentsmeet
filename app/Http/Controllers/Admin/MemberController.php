@@ -55,13 +55,16 @@ class MemberController extends Controller
             'group_id' => ['required', 'exists:groups,id'],
             'section_id' => ['required', 'exists:sections,id'],
             'name' => ['required', 'string', 'max:255'],
-            'uid' => ['required', 'string', 'max:100', 'unique:members,uid'],
+            'uid' => ['nullable', 'string', 'max:100', 'unique:members,uid'],
             'chest_number' => ['required', 'string', 'max:50', 'unique:members,chest_number'],
             'class_year' => ['required', 'string', 'in:H1,H2,D1,D2,D3,D4'],
         ]);
 
+        $validated['uid'] = $validated['uid'] ?? null;
+
         $member = Member::create($validated);
-        ActivityLog::record('MEMBER_ADDED', "Added member {$member->name} (UID: {$member->uid}, Chest #{$member->chest_number}) to group {$member->group->name} [{$member->section->name}].");
+        $uidDisplay = $member->uid ?? 'N/A';
+        ActivityLog::record('MEMBER_ADDED', "Added member {$member->name} (UID: {$uidDisplay}, Chest #{$member->chest_number}) to group {$member->group->name} [{$member->section->name}].");
 
         return redirect()->route('admin.members.index')
             ->with('success', "Member '{$member->name}' added successfully.");
@@ -81,7 +84,7 @@ class MemberController extends Controller
             'group_id' => ['required', 'exists:groups,id'],
             'section_id' => ['required', 'exists:sections,id'],
             'name' => ['required', 'string', 'max:255'],
-            'uid' => ['required', 'string', 'max:100', 'unique:members,uid,' . $member->id],
+            'uid' => ['nullable', 'string', 'max:100', 'unique:members,uid,' . $member->id],
             'chest_number' => ['required', 'string', 'max:50', 'unique:members,chest_number,' . $member->id],
             'class_year' => ['required', 'string', 'in:H1,H2,D1,D2,D3,D4'],
         ]);

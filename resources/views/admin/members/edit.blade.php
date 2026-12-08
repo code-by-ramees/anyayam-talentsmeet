@@ -45,16 +45,17 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">UID <span
-                                            class="text-danger">*</span></label>
+                                            class="text-muted fw-normal">(optional)</span></label>
                                     <input type="text" name="uid" class="form-control"
-                                        value="{{ old('uid', $member->uid) }}" required>
+                                        value="{{ old('uid', $member->uid) }}">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Chest Number <span
                                             class="text-danger">*</span></label>
                                     <input type="text" name="chest_number" class="form-control"
                                         value="{{ old('chest_number', $member->chest_number) }}" required>
-                                    <small class="text-muted">Unique participant chest number for competition entries.</small>
+                                    <small class="text-muted">Unique participant chest number for competition
+                                        entries.</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Member Full Name <span
@@ -63,8 +64,7 @@
                                         value="{{ old('name', $member->name) }}" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Class <span
-                                            class="text-danger">*</span></label>
+                                    <label class=" form-label fw-semibold">Class <span class="text-danger">*</span></label>
                                     <select name="class_year" class="form-select" required>
                                         <option value="">Select Class...</option>
                                         @foreach(['H1', 'H2', 'D1', 'D2', 'D3', 'D4'] as $cls)
@@ -74,13 +74,12 @@
                                 </div>
                             </div>
 
-                                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                                            <a href="{{ route('admin.members.index') }}"
-                                                class="btn btn-light px-4">Cancel</a>
-                                            <button type="submit" class="btn btn-primary px-5">
-                                                <i class="bi bi-save me-1"></i> Update Member
-                                            </button>
-                                        </div>
+                            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                                <a href="{{ route('admin.members.index') }}" class="btn btn-light px-4">Cancel</a>
+                                <button type="submit" class="btn btn-primary px-5">
+                                    <i class="bi bi-save me-1"></i> Update Member
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>

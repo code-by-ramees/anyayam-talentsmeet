@@ -335,6 +335,21 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
+                <div class="d-flex align-items-center fw-bold mb-1">
+                    <i class="bi bi-exclamation-circle-fill fs-5 me-2 text-danger"></i>
+                    Please fix the following errors:
+                </div>
+                <ul class="mb-0 small ps-4">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
     </div>
 
     <main class="py-4 flex-grow-1 group-content-animate">

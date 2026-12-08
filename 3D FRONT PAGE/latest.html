@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEMATIC — Streaming Hero</title>
+
+  <!-- Google Fonts: Inter (weights 300-700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html,
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #000000;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Reusable Liquid Glass Button / Pill Effect */
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.45) 0%,
+        rgba(255, 255, 255, 0.15) 20%,
+        rgba(255, 255, 255, 0) 40%,
+        rgba(255, 255, 255, 0) 60%,
+        rgba(255, 255, 255, 0.15) 80%,
+        rgba(255, 255, 255, 0.45) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Blur-Fade-Up Keyframes & Utility */
+    @keyframes blurFadeUp {
+      from {
+        opacity: 0;
+        filter: blur(20px);
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+      }
+    }
+
+    .animate-blur-fade-up {
+      opacity: 0;
+      animation: blurFadeUp 1s ease-out forwards;
+    }
+
+    /* Centerpiece 3D Logo Stage & Atmospheric Blending */
+    .video-center-mask {
+      -webkit-mask-image: radial-gradient(
+        ellipse 46% 80% at 50% 56%,
+        transparent 0%,
+        transparent 66%,
+        rgba(0, 0, 0, 0.45) 84%,
+        #000000 100%
+      );
+      mask-image: radial-gradient(
+        ellipse 46% 80% at 50% 56%,
+        transparent 0%,
+        transparent 66%,
+        rgba(0, 0, 0, 0.45) 84%,
+        #000000 100%
+      );
+    }
+
+    @keyframes logoFloat {
+      0%, 100% {
+        transform: translate3d(0, 0px, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(0, -8px, 12px) scale(1.012);
+      }
+    }
+
+    @keyframes sunPulse {
+      0%, 100% {
+        opacity: 0.86;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes mistDrift {
+      0%, 100% {
+        transform: translate3d(-2%, 0, 0);
+      }
+      50% {
+        transform: translate3d(2%, -4px, 0);
+      }
+    }
+
+    .logo-float {
+      animation: logoFloat 7.5s ease-in-out infinite;
+    }
+
+    .sun-pulse {
+      animation: sunPulse 6s ease-in-out infinite;
+    }
+
+    .mist-drift {
+      animation: mistDrift 14s ease-in-out infinite;
+    }
+
+    .logo-monument-shadow {
+      filter:
+        drop-shadow(0 0 38px rgba(255, 112, 48, 0.42))
+        drop-shadow(0 0 90px rgba(220, 58, 28, 0.28))
+        drop-shadow(0 24px 48px rgba(0, 0, 0, 0.88));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-float,
+      .sun-pulse,
+      .mist-drift {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden bg-black text-white flex flex-col relative select-none">
+
+  <!-- 0. ATMOSPHERIC SUNSET SKY & VOLUMETRIC CLOUDS BACKDROP (z-index 0) -->
+  <div
+    id="sky-backdrop"
+    class="fixed inset-0 z-0 pointer-events-none"
+    style="
+      background:
+        radial-gradient(ellipse 52% 48% at 50% 62%, rgba(255, 145, 77, 0.85) 0%, rgba(235, 92, 52, 0.45) 40%, rgba(56, 42, 48, 0.15) 75%, transparent 100%),
+        radial-gradient(circle at 22% 45%, rgba(242, 118, 86, 0.42) 0%, transparent 50%),
+        radial-gradient(circle at 78% 42%, rgba(72, 64, 74, 0.55) 0%, transparent 55%),
+        linear-gradient(180deg, #1d1f26 0%, #3a3036 34%, #6a453e 60%, #272226 100%);
+    "
+  >
+    <canvas id="atmosphere-canvas" class="w-full h-full block"></canvas>
+  </div>
+
+  <!-- 1. FIXED BACKGROUND VIDEO WITH CENTRAL WALL MASKED OUT (z-index 1) -->
+  <video
+    id="bg-video"
+    src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260406_094145_4a271a6c-3869-4f1c-8aa7-aeb0cb227994.mp4"
+    autoplay
+    loop
+    muted
+    playsinline
+    class="fixed inset-0 w-full h-full object-cover z-[1] video-center-mask"
+  ></video>
+
+  <!-- 2. CENTRAL SUN CORE & BACKLIGHT RAYS BEHIND LOGO (z-index 2) -->
+  <div class="fixed inset-0 z-[2] pointer-events-none flex items-center justify-center pb-[6vh] sm:pb-[4vh]">
+    <div id="parallax-sun" class="relative flex items-center justify-center will-change-transform">
+      <!-- Intense Sunset Core shining through the logo gaps -->
+      <div
+        class="sun-pulse w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] md:w-[680px] md:h-[680px] rounded-full"
+        style="
+          background: radial-gradient(
+            circle at 50% 58%,
+            rgba(255, 245, 208, 0.92) 0%,
+            rgba(255, 178, 96, 0.72) 18%,
+            rgba(255, 102, 48, 0.42) 42%,
+            rgba(180, 42, 24, 0.16) 66%,
+            transparent 78%
+          );
+          filter: blur(10px);
+        "
+      ></div>
+      <!-- Diagonal Horizon Light Beam -->
+      <div
+        class="absolute top-[52%] left-1/2 -translate-x-1/2 w-[260px] sm:w-[340px] h-[46vh] opacity-60"
+        style="
+          background: linear-gradient(180deg, rgba(255, 224, 158, 0.75) 0%, rgba(255, 118, 56, 0.25) 45%, transparent 100%);
+          clip-path: polygon(45% 0%, 55% 0%, 92% 100%, 8% 100%);
+          filter: blur(18px);
+          transform: translateX(-54%) rotate(18deg);
+        "
+      ></div>
+    </div>
+  </div>
+
+  <!-- 3. 3D CENTERPIECE LOGO STAGE (replaces central rock wall, z-index 3) -->
+  <div
+    class="fixed inset-0 z-[3] pointer-events-none flex items-center justify-center pb-[7vh] sm:pb-[5vh]"
+    style="perspective: 1200px;"
+  >
+    <div
+      id="center-logo-stage"
+      class="relative flex items-center justify-center will-change-transform"
+      style="transform-style: preserve-3d;"
+    >
+      <!-- Subtle warm rim-glow silhouette behind the fist -->
+      <div
+        class="absolute inset-0 rounded-full opacity-55 blur-3xl scale-90"
+        style="
+          background: radial-gradient(circle, rgba(255, 106, 48, 0.48) 0%, rgba(160, 24, 24, 0.22) 55%, transparent 75%);
+          transform: translateZ(-40px);
+        "
+      ></div>
+
+      <!-- Monumental 3D Logo -->
+      <div class="animate-blur-fade-up" style="animation-delay: 150ms;">
+        <img
+          src="logo (2).png"
+          alt="Injustice Centerpiece Logo"
+          class="logo-float logo-monument-shadow h-[46vh] sm:h-[60vh] md:h-[68vh] lg:h-[73vh] max-w-[82vw] w-auto object-contain select-none"
+          style="
+            -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 84%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000000 0%, #000000 84%, rgba(0, 0, 0, 0.45) 95%, transparent 100%);
+          "
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. FOREGROUND MIST & BOTTOM BLUR OVERLAY (z-index 4) -->
+  <div
+    class="fixed inset-x-0 bottom-0 h-[44vh] pointer-events-none z-[4] mist-drift"
+    style="
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 95%, rgba(72, 58, 56, 0.55) 0%, rgba(36, 32, 36, 0.25) 55%, transparent 100%),
+        linear-gradient(to top, rgba(16, 14, 18, 0.55) 0%, rgba(38, 30, 32, 0.18) 45%, transparent 100%);
+    "
+  ></div>
+  <div
+    class="fixed inset-0 backdrop-blur-xl pointer-events-none z-[4]"
+    style="
+      mask-image: linear-gradient(to top, black 0%, transparent 45%);
+      -webkit-mask-image: linear-gradient(to top, black 0%, transparent 45%);
+    "
+  ></div>
+
+  <!-- 3. NAVBAR (z-index 50, relative positioned) -->
+  <header class="relative z-50 flex justify-between items-center px-4 sm:px-6 md:px-12 py-4 md:py-6">
+    <!-- Left: Brand Logo (delay 0ms) -->
+    <a
+      href="#top"
+      id="brand-logo"
+      class="h-8 md:h-10 flex items-center gap-2.5 text-white animate-blur-fade-up focus:outline-none"
+      style="animation-delay: 0ms;"
+    >
+      <span class="w-7 h-7 md:w-8 md:h-8 rounded-full liquid-glass flex items-center justify-center">
+        <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+      </span>
+      <span class="font-semibold tracking-[0.22em] text-base md:text-lg uppercase">
+        CINEMATIC
+      </span>
+    </a>
+
+    <!-- Center: Desktop Navigation Links (hidden below lg, delays 100ms - 300ms) -->
+    <nav class="hidden lg:flex items-center gap-8" aria-label="Main Navigation">
+      <a
+        href="#movies"
+        data-nav-link="Movies"
+        class="nav-link text-sm text-white font-medium hover:text-gray-300 transition-colors animate-blur-fade-up"
+        style="animation-delay: 100ms;"
+      >
+        Movies
+      </a>
+      <a
+        href="#tv-series"
+        data-nav-link="TV Series"
+        class="nav-link text-sm text-white/85 hover:text-gray-300 transition-colors animate-blur-fade-up"
+        style="animation-delay: 150ms;"
+      >
+        TV Series
+      </a>
+      <a
+        href="#editors-pick"
+        data-nav-link="Editor's Pick"
+        class="nav-link text-sm text-white/85 hover:text-gray-300 transition-colors animate-blur-fade-up"
+        style="animation-delay: 200ms;"
+      >
+        Editor's Pick
+      </a>
+      <a
+        href="#interviews"
+        data-nav-link="Interviews"
+        class="nav-link text-sm text-white/85 hover:text-gray-300 transition-colors animate-blur-fade-up"
+        style="animation-delay: 250ms;"
+      >
+        Interviews
+      </a>
+      <a
+        href="#user-reviews"
+        data-nav-link="User Reviews"
+        class="nav-link text-sm text-white/85 hover:text-gray-300 transition-colors animate-blur-fade-up"
+        style="animation-delay: 300ms;"
+      >
+        User Reviews
+      </a>
+    </nav>
+
+    <!-- Right: Search, Profile & Mobile Hamburger -->
+    <div class="flex items-center gap-3">
+      <!-- Search Pill Button (hidden below sm, delay 350ms) -->
+      <button
+        type="button"
+        id="desktop-search-btn"
+        class="hidden sm:flex items-center gap-2 rounded-full liquid-glass px-4 md:px-6 py-2 text-sm text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer animate-blur-fade-up"
+        style="animation-delay: 350ms;"
+        aria-label="Search"
+      >
+        <i data-lucide="search" class="w-[18px] h-[18px] text-white/90"></i>
+        <span>Search</span>
+      </button>
+
+      <!-- User Profile Circle Button (hidden below sm, delay 400ms) -->
+      <button
+        type="button"
+        id="desktop-profile-btn"
+        class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full liquid-glass text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer animate-blur-fade-up"
+        style="animation-delay: 400ms;"
+        aria-label="User Profile"
+      >
+        <i data-lucide="user" class="w-[18px] h-[18px]"></i>
+      </button>
+
+      <!-- Hamburger Button (visible below lg, delay 350ms) -->
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="flex lg:hidden items-center justify-center w-10 h-10 rounded-full liquid-glass text-white relative active:scale-95 transition-transform cursor-pointer animate-blur-fade-up"
+        style="animation-delay: 350ms;"
+        aria-label="Toggle Menu"
+        aria-expanded="false"
+      >
+        <span
+          id="icon-menu-wrap"
+          class="absolute inset-0 flex items-center justify-center transition-all duration-500 ease-out rotate-0 opacity-100 scale-100"
+        >
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </span>
+        <span
+          id="icon-close-wrap"
+          class="absolute inset-0 flex items-center justify-center transition-all duration-500 ease-out -rotate-180 opacity-0 scale-50"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 4. MOBILE MENU DROPDOWN (below lg, top-[72px], z-index 40) -->
+  <div
+    id="mobile-menu"
+    class="lg:hidden absolute top-[72px] left-0 right-0 z-40 transition-all duration-500 ease-out -translate-y-4 opacity-0 pointer-events-none"
+  >
+    <div class="bg-gray-900/95 backdrop-blur-lg border-t border-b border-gray-800 shadow-2xl px-4 py-4">
+      <nav class="flex flex-col gap-1" aria-label="Mobile Navigation">
+        <a
+          href="#movies"
+          data-nav-link="Movies"
+          style="transition-delay: 50ms;"
+          class="mobile-nav-item py-3 px-3 rounded-lg text-sm text-white bg-gray-800/60 font-medium hover:bg-gray-800/50 transition-all duration-300 -translate-x-4 opacity-0"
+        >
+          Movies
+        </a>
+        <a
+          href="#tv-series"
+          data-nav-link="TV Series"
+          style="transition-delay: 100ms;"
+          class="mobile-nav-item py-3 px-3 rounded-lg text-sm text-white hover:bg-gray-800/50 transition-all duration-300 -translate-x-4 opacity-0"
+        >
+          TV Series
+        </a>
+        <a
+          href="#editors-pick"
+          data-nav-link="Editor's Pick"
+          style="transition-delay: 150ms;"
+          class="mobile-nav-item py-3 px-3 rounded-lg text-sm text-white hover:bg-gray-800/50 transition-all duration-300 -translate-x-4 opacity-0"
+        >
+          Editor's Pick
+        </a>
+        <a
+          href="#interviews"
+          data-nav-link="Interviews"
+          style="transition-delay: 200ms;"
+          class="mobile-nav-item py-3 px-3 rounded-lg text-sm text-white hover:bg-gray-800/50 transition-all duration-300 -translate-x-4 opacity-0"
+        >
+          Interviews
+        </a>
+        <a
+          href="#user-reviews"
+          data-nav-link="User Reviews"
+          style="transition-delay: 250ms;"
+          class="mobile-nav-item py-3 px-3 rounded-lg text-sm text-white hover:bg-gray-800/50 transition-all duration-300 -translate-x-4 opacity-0"
+        >
+          User Reviews
+        </a>
+      </nav>
+
+      <!-- Below sm: Search & Profile buttons in bordered bottom section -->
+      <div class="flex sm:hidden items-center gap-3 pt-4 mt-3 border-t border-gray-800">
+        <button
+          type="button"
+          id="mobile-search-btn"
+          class="flex-1 rounded-full liquid-glass py-2 px-4 flex items-center justify-center gap-2 text-sm text-white active:scale-95 transition-transform cursor-pointer"
+        >
+          <i data-lucide="search" class="w-[18px] h-[18px]"></i>
+          <span>Search</span>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-profile-btn"
+          class="w-10 h-10 rounded-full liquid-glass flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
+          aria-label="User Profile"
+        >
+          <i data-lucide="user" class="w-[18px] h-[18px]"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. HERO CONTENT (bottom of viewport, z-index 10) -->
+  <main class="flex-1 flex flex-col justify-end px-4 sm:px-6 md:px-12 pb-8 md:pb-16 z-10 relative">
+    <div
+      id="hero-slide-wrapper"
+      class="flex flex-col md:flex-row items-start md:items-end justify-between gap-8 w-full"
+    >
+      <!-- Left Side (flex-1) -->
+      <div class="flex-1">
+        <!-- Metadata Row (delay 300ms) -->
+        <div
+          class="hero-anim flex flex-wrap items-center gap-3 sm:gap-6 mb-6 md:mb-8 text-xs sm:text-sm text-white animate-blur-fade-up"
+          style="animation-delay: 300ms;"
+        >
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <i data-lucide="star" class="w-4 h-4 sm:w-5 sm:h-5 fill-white text-white shrink-0"></i>
+            <span id="hero-rating" class="font-medium">8.7/10 IMDB</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2 text-white/90">
+            <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+            <span id="hero-duration">132 min</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2 text-white/90">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+            <span id="hero-date">April, 2025</span>
+          </div>
+        </div>
+
+        <!-- Hero Title (delay 400ms) -->
+        <h1
+          id="hero-title"
+          class="hero-anim text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal tracking-[-0.04em] mb-4 md:mb-6 text-white animate-blur-fade-up"
+          style="animation-delay: 400ms;"
+        >
+          Step Through. Work Smarter.
+        </h1>
+
+        <!-- Description (delay 500ms) -->
+        <p
+          id="hero-description"
+          class="hero-anim text-base sm:text-lg md:text-xl text-gray-400 mb-6 md:mb-12 max-w-2xl font-light leading-relaxed animate-blur-fade-up"
+          style="animation-delay: 500ms;"
+        >
+          A voyage through forgotten realms, where past and future intertwine.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <!-- Watch Now (delay 600ms) -->
+          <button
+            type="button"
+            id="watch-now-btn"
+            class="hero-anim bg-white text-black rounded-full font-medium text-sm sm:text-base px-6 sm:px-8 py-2.5 sm:py-3 hover:bg-gray-200 active:scale-95 transition-all flex items-center gap-2 cursor-pointer animate-blur-fade-up"
+            style="animation-delay: 600ms;"
+          >
+            <i data-lucide="play" class="w-[18px] h-[18px] fill-black text-black"></i>
+            <span>Watch Now</span>
+          </button>
+
+          <!-- Learn More (delay 700ms) -->
+          <button
+            type="button"
+            id="learn-more-btn"
+            class="hero-anim rounded-full font-medium text-sm sm:text-base text-white liquid-glass px-6 sm:px-8 py-2.5 sm:py-3 hover:bg-white/10 active:scale-95 transition-all cursor-pointer animate-blur-fade-up"
+            style="animation-delay: 700ms;"
+          >
+            Learn More
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Side Navigation Arrows -->
+      <div class="flex items-center gap-3 w-full md:w-auto justify-start md:justify-end shrink-0">
+        <!-- Previous Button (delay 800ms) -->
+        <button
+          type="button"
+          id="prev-slide-btn"
+          class="hero-anim rounded-full liquid-glass px-4 sm:px-6 py-2.5 sm:py-3 flex items-center gap-1.5 text-sm font-medium text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer animate-blur-fade-up"
+          style="animation-delay: 800ms;"
+          aria-label="Previous"
+        >
+          <i data-lucide="chevron-left" class="w-[18px] h-[18px]"></i>
+          <span>Previous</span>
+        </button>
+
+        <!-- Next Button (delay 900ms) -->
+        <button
+          type="button"
+          id="next-slide-btn"
+          class="hero-anim rounded-full liquid-glass px-4 sm:px-6 py-2.5 sm:py-3 flex items-center gap-1.5 text-sm font-medium text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer animate-blur-fade-up"
+          style="animation-delay: 900ms;"
+          aria-label="Next"
+        >
+          <span>Next</span>
+          <i data-lucide="chevron-right" class="w-[18px] h-[18px]"></i>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 6. SEARCH OVERLAY MODAL (Fixed, no scroll) -->
+  <div
+    id="search-modal"
+    class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xl hidden items-start justify-center pt-24 px-4"
+  >
+    <div
+      id="search-modal-card"
+      class="w-full max-w-xl rounded-3xl liquid-glass bg-zinc-950/85 p-6 shadow-2xl"
+    >
+      <div class="flex items-center gap-3 border-b border-white/10 pb-4">
+        <i data-lucide="search" class="w-5 h-5 text-gray-400 shrink-0"></i>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search movies, series, directors..."
+          class="w-full bg-transparent text-white placeholder-gray-500 text-base focus:outline-none"
+        />
+        <button
+          type="button"
+          id="close-search-btn"
+          class="w-8 h-8 rounded-full liquid-glass flex items-center justify-center text-gray-300 hover:text-white cursor-pointer shrink-0"
+          aria-label="Close search"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="pt-4 space-y-2">
+        <p class="text-xs uppercase tracking-wider text-gray-500 px-2">
+          Featured Releases
+        </p>
+        <div id="search-results-list" class="space-y-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. WATCH NOW / LEARN MORE / PROFILE MODAL (Fixed, no scroll) -->
+  <div
+    id="info-modal"
+    class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xl hidden items-center justify-center p-4"
+  >
+    <div
+      id="info-modal-card"
+      class="w-full max-w-lg rounded-3xl liquid-glass bg-zinc-950/90 p-6 sm:p-8 shadow-2xl relative"
+    >
+      <button
+        type="button"
+        id="close-info-btn"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-white/80 hover:text-white cursor-pointer"
+        aria-label="Close modal"
+      >
+        <i data-lucide="x" class="w-[18px] h-[18px]"></i>
+      </button>
+
+      <div id="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- VANILLA JAVASCRIPT INTERACTIVITY -->
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Slides Data (Slide 0 defaults to exact prompt content)
+    const HERO_SLIDES = [
+      {
+        id: 'step-through',
+        rating: '8.7/10 IMDB',
+        duration: '132 min',
+        releaseDate: 'April, 2025',
+        title: 'Step Through. Work Smarter.',
+        description: 'A voyage through forgotten realms, where past and future intertwine.',
+        synopsis:
+          'Shot in 65mm panoramic format, this original feature follows an architect of temporal pathways navigating forgotten realms where memory and future collide.'
+      },
+      {
+        id: 'echoes-horizon',
+        rating: '9.1/10 IMDB',
+        duration: '148 min',
+        releaseDate: 'May, 2025',
+        title: 'Echoes Beyond The Horizon.',
+        description: 'An expedition into uncharted light where memory shapes the architecture of time.',
+        synopsis:
+          'When deep-space telemetry uncovers an ancient signal beyond the heliopause, a crew of engineers must decode a living archive of human consciousness.'
+      },
+      {
+        id: 'velvet-meridian',
+        rating: '8.9/10 IMDB',
+        duration: '124 min',
+        releaseDate: 'June, 2025',
+        title: 'The Velvet Meridian.',
+        description: 'Two travelers cross an infinite threshold to rewrite a fading civilization.',
+        synopsis:
+          'Across a twilight metropolis suspended between eras, two strangers uncover a hidden frequency capable of restoring a lost world.'
+      }
+    ];
+
+    let currentSlideIndex = 0;
+    let isMobileMenuOpen = false;
+
+    // DOM Elements
+    const bgVideo = document.getElementById('bg-video');
+    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconMenuWrap = document.getElementById('icon-menu-wrap');
+    const iconCloseWrap = document.getElementById('icon-close-wrap');
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+
+    const heroRating = document.getElementById('hero-rating');
+    const heroDuration = document.getElementById('hero-duration');
+    const heroDate = document.getElementById('hero-date');
+    const heroTitle = document.getElementById('hero-title');
+    const heroDescription = document.getElementById('hero-description');
+    const heroAnimElements = document.querySelectorAll('.hero-anim');
+
+    const prevSlideBtn = document.getElementById('prev-slide-btn');
+    const nextSlideBtn = document.getElementById('next-slide-btn');
+
+    const searchModal = document.getElementById('search-modal');
+    const searchModalCard = document.getElementById('search-modal-card');
+    const searchInput = document.getElementById('search-input');
+    const searchResultsList = document.getElementById('search-results-list');
+    const closeSearchBtn = document.getElementById('close-search-btn');
+
+    const infoModal = document.getElementById('info-modal');
+    const infoModalCard = document.getElementById('info-modal-card');
+    const infoModalBody = document.getElementById('info-modal-body');
+    const closeInfoBtn = document.getElementById('close-info-btn');
+
+    // Toggle Mobile Menu Drawer & Hamburger Icon Transition
+    function setMobileMenu(open) {
+      isMobileMenuOpen = open;
+      mobileMenuToggle.setAttribute('aria-expanded', String(open));
+
+      if (open) {
+        mobileMenu.classList.remove('-translate-y-4', 'opacity-0', 'pointer-events-none');
+        mobileMenu.classList.add('translate-y-0', 'opacity-100');
+
+        iconMenuWrap.classList.remove('rotate-0', 'opacity-100', 'scale-100');
+        iconMenuWrap.classList.add('rotate-180', 'opacity-0', 'scale-50');
+
+        iconCloseWrap.classList.remove('-rotate-180', 'opacity-0', 'scale-50');
+        iconCloseWrap.classList.add('rotate-0', 'opacity-100', 'scale-100');
+
+        mobileNavItems.forEach((item) => {
+          item.classList.remove('-translate-x-4', 'opacity-0');
+          item.classList.add('translate-x-0', 'opacity-100');
+        });
+      } else {
+        mobileMenu.classList.add('-translate-y-4', 'opacity-0', 'pointer-events-none');
+        mobileMenu.classList.remove('translate-y-0', 'opacity-100');
+
+        iconMenuWrap.classList.add('rotate-0', 'opacity-100', 'scale-100');
+        iconMenuWrap.classList.remove('rotate-180', 'opacity-0', 'scale-50');
+
+        iconCloseWrap.classList.add('-rotate-180', 'opacity-0', 'scale-50');
+        iconCloseWrap.classList.remove('rotate-0', 'opacity-100', 'scale-100');
+
+        mobileNavItems.forEach((item) => {
+          item.classList.add('-translate-x-4', 'opacity-0');
+          item.classList.remove('translate-x-0', 'opacity-100');
+        });
+      }
+    }
+
+    mobileMenuToggle.addEventListener('click', () => {
+      setMobileMenu(!isMobileMenuOpen);
+    });
+
+    // Active Navigation Link Highlighting
+    document.querySelectorAll('[data-nav-link]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const selected = link.getAttribute('data-nav-link');
+
+        document.querySelectorAll('.nav-link').forEach((desktopLink) => {
+          if (desktopLink.getAttribute('data-nav-link') === selected) {
+            desktopLink.classList.add('text-white', 'font-medium');
+            desktopLink.classList.remove('text-white/85');
+          } else {
+            desktopLink.classList.remove('text-white', 'font-medium');
+            desktopLink.classList.add('text-white/85');
+          }
+        });
+
+        document.querySelectorAll('.mobile-nav-item').forEach((mobLink) => {
+          if (mobLink.getAttribute('data-nav-link') === selected) {
+            mobLink.classList.add('bg-gray-800/60', 'font-medium');
+          } else {
+            mobLink.classList.remove('bg-gray-800/60', 'font-medium');
+          }
+        });
+
+        if (isMobileMenuOpen) {
+          setMobileMenu(false);
+        }
+      });
+    });
+
+    // Update Slide Content & Re-trigger Staggered Blur-Fade-Up Animation
+    function renderSlide(index) {
+      currentSlideIndex = index;
+      const slide = HERO_SLIDES[currentSlideIndex];
+
+      heroRating.textContent = slide.rating;
+      heroDuration.textContent = slide.duration;
+      heroDate.textContent = slide.releaseDate;
+      heroTitle.textContent = slide.title;
+      heroDescription.textContent = slide.description;
+
+      heroAnimElements.forEach((el) => {
+        el.classList.remove('animate-blur-fade-up');
+        void el.offsetWidth; // Force reflow to restart CSS keyframe animation
+        el.classList.add('animate-blur-fade-up');
+      });
+    }
+
+    prevSlideBtn.addEventListener('click', () => {
+      const prevIdx = currentSlideIndex === 0 ? HERO_SLIDES.length - 1 : currentSlideIndex - 1;
+      renderSlide(prevIdx);
+    });
+
+    nextSlideBtn.addEventListener('click', () => {
+      const nextIdx = currentSlideIndex === HERO_SLIDES.length - 1 ? 0 : currentSlideIndex + 1;
+      renderSlide(nextIdx);
+    });
+
+    document.getElementById('brand-logo').addEventListener('click', (e) => {
+      e.preventDefault();
+      renderSlide(0);
+    });
+
+    // Search Modal Logic
+    function renderSearchResults(query = '') {
+      const filtered = HERO_SLIDES.filter(
+        (item) =>
+          item.title.toLowerCase().includes(query.toLowerCase()) ||
+          item.description.toLowerCase().includes(query.toLowerCase())
+      );
+
+      searchResultsList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        searchResultsList.innerHTML =
+          '<p class="text-sm text-gray-500 px-3 py-3">No matching titles found.</p>';
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left cursor-pointer';
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <i data-lucide="film" class="w-4 h-4 text-gray-400"></i>
+            <span class="text-sm text-white font-medium">${item.title}</span>
+          </div>
+          <span class="text-xs text-gray-400">${item.releaseDate}</span>
+        `;
+        btn.addEventListener('click', () => {
+          const targetIdx = HERO_SLIDES.findIndex((s) => s.id === item.id);
+          renderSlide(targetIdx);
+          closeSearchModal();
+        });
+        searchResultsList.appendChild(btn);
+      });
+
+      lucide.createIcons();
+    }
+
+    function openSearchModal() {
+      if (isMobileMenuOpen) setMobileMenu(false);
+      searchModal.classList.remove('hidden');
+      searchModal.classList.add('flex');
+      searchInput.value = '';
+      renderSearchResults('');
+      setTimeout(() => searchInput.focus(), 50);
+    }
+
+    function closeSearchModal() {
+      searchModal.classList.add('hidden');
+      searchModal.classList.remove('flex');
+    }
+
+    document.getElementById('desktop-search-btn').addEventListener('click', openSearchModal);
+    document.getElementById('mobile-search-btn').addEventListener('click', openSearchModal);
+    closeSearchBtn.addEventListener('click', closeSearchModal);
+    searchModal.addEventListener('click', closeSearchModal);
+    searchModalCard.addEventListener('click', (e) => e.stopPropagation());
+    searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+
+    // Info / Trailer / Profile Modal Logic
+    function openInfoModal(type) {
+      if (isMobileMenuOpen) setMobileMenu(false);
+      const slide = HERO_SLIDES[currentSlideIndex];
+
+      if (type === 'watch') {
+        const isMuted = bgVideo.muted;
+        infoModalBody.innerHTML = `
+          <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-gray-400 mb-3">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-white"></i>
+            <span>4K HDR Stream Ready</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-normal tracking-tight text-white mb-2">
+            ${slide.title}
+          </h2>
+          <p class="text-sm text-gray-400 mb-6">
+            ${slide.rating} &bull; ${slide.duration} &bull; Dolby Atmos
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              id="toggle-audio-btn"
+              class="bg-white text-black rounded-full font-medium text-sm px-6 py-2.5 flex items-center gap-2 hover:bg-gray-200 transition-colors cursor-pointer"
+            >
+              <i data-lucide="${isMuted ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>
+              <span>${isMuted ? 'Unmute Ambient Preview' : 'Mute Ambient Preview'}</span>
+            </button>
+            <button
+              type="button"
+              id="modal-back-btn"
+              class="rounded-full liquid-glass text-white text-sm px-6 py-2.5 hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              Back to Hero
+            </button>
+          </div>
+        `;
+      } else if (type === 'details') {
+        infoModalBody.innerHTML = `
+          <span class="text-xs uppercase tracking-widest text-gray-400 block mb-2">
+            Synopsis &amp; Credits
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-normal tracking-tight text-white mb-3">
+            ${slide.title}
+          </h2>
+          <p class="text-sm sm:text-base text-gray-300 leading-relaxed mb-6">
+            ${slide.synopsis}
+          </p>
+          <div class="grid grid-cols-3 gap-4 border-t border-white/10 pt-4 text-xs">
+            <div>
+              <span class="text-gray-500 block mb-1">Rating</span>
+              <span class="text-white font-medium">${slide.rating}</span>
+            </div>
+            <div>
+              <span class="text-gray-500 block mb-1">Runtime</span>
+              <span class="text-white font-medium">${slide.duration}</span>
+            </div>
+            <div>
+              <span class="text-gray-500 block mb-1">Premiere</span>
+              <span class="text-white font-medium">${slide.releaseDate}</span>
+            </div>
+          </div>
+        `;
+      } else if (type === 'profile') {
+        infoModalBody.innerHTML = `
+          <div class="flex items-center gap-3.5 mb-5">
+            <div class="w-12 h-12 rounded-full liquid-glass flex items-center justify-center">
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-medium text-white">Cinema Member</h3>
+              <p class="text-xs text-gray-400">Ultra HD &bull; Spatial Audio</p>
+            </div>
+          </div>
+          <p class="text-sm text-gray-400 mb-6">
+            Your watchlist and personalized premieres are synced across all screens.
+          </p>
+          <button
+            type="button"
+            id="modal-back-btn"
+            class="w-full rounded-full liquid-glass py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            Done
+          </button>
+        `;
+      }
+
+      infoModal.classList.remove('hidden');
+      infoModal.classList.add('flex');
+      lucide.createIcons();
+
+      const toggleAudioBtn = document.getElementById('toggle-audio-btn');
+      if (toggleAudioBtn) {
+        toggleAudioBtn.addEventListener('click', () => {
+          bgVideo.muted = !bgVideo.muted;
+          closeInfoModal();
+        });
+      }
+
+      const modalBackBtn = document.getElementById('modal-back-btn');
+      if (modalBackBtn) {
+        modalBackBtn.addEventListener('click', closeInfoModal);
+      }
+    }
+
+    function closeInfoModal() {
+      infoModal.classList.add('hidden');
+      infoModal.classList.remove('flex');
+    }
+
+    document.getElementById('watch-now-btn').addEventListener('click', () => openInfoModal('watch'));
+    document.getElementById('learn-more-btn').addEventListener('click', () => openInfoModal('details'));
+    document.getElementById('desktop-profile-btn').addEventListener('click', () => openInfoModal('profile'));
+    document.getElementById('mobile-profile-btn').addEventListener('click', () => openInfoModal('profile'));
+
+    closeInfoBtn.addEventListener('click', closeInfoModal);
+    infoModal.addEventListener('click', closeInfoModal);
+    infoModalCard.addEventListener('click', (e) => e.stopPropagation());
+
+    // Close overlays with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeSearchModal();
+        closeInfoModal();
+        if (isMobileMenuOpen) setMobileMenu(false);
+      }
+    });
+
+    // Atmospheric Clouds, Sunset Light Rays & 3D Centerpiece Parallax
+    (function initCenterpieceAtmosphere() {
+      const canvas = document.getElementById('atmosphere-canvas');
+      const logoStage = document.getElementById('center-logo-stage');
+      const parallaxSun = document.getElementById('parallax-sun');
+      if (!canvas || !logoStage || !parallaxSun) return;
+
+      const ctx = canvas.getContext('2d');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let width = 0;
+      let height = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+
+      const clouds = Array.from({ length: 14 }, (_, i) => ({
+        xRatio: (i / 13) * 1.1 - 0.05,
+        yRatio: 0.22 + (i % 5) * 0.13,
+        rxRatio: 0.16 + (i % 4) * 0.06,
+        ryRatio: 0.09 + (i % 3) * 0.04,
+        speed: (i % 2 === 0 ? 1 : -1) * (0.000018 + (i % 4) * 0.000006),
+        warmth: i % 3 === 0 ? 1 : 0.45,
+        alpha: 0.18 + (i % 3) * 0.08
+      }));
+
+      const embers = Array.from({ length: 28 }, (_, i) => ({
+        x: Math.random(),
+        y: 0.35 + Math.random() * 0.65,
+        size: 1.1 + (i % 3) * 0.9,
+        vy: 0.00025 + Math.random() * 0.00045,
+        vx: (Math.random() - 0.5) * 0.0002,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.25 + Math.random() * 0.45
+      }));
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      window.addEventListener('pointermove', (e) => {
+        if (prefersReducedMotion || width === 0 || height === 0) return;
+        targetX = (e.clientX / width - 0.5) * 2;
+        targetY = (e.clientY / height - 0.5) * 2;
+      });
+
+      window.addEventListener('pointerleave', () => {
+        targetX = 0;
+        targetY = 0;
+      });
+
+      let lastTime = performance.now();
+
+      function renderFrame(now) {
+        const dt = Math.min(now - lastTime, 50);
+        lastTime = now;
+
+        // Smoothly damp 3D parallax tilt
+        currentX += (targetX - currentX) * 0.06;
+        currentY += (targetY - currentY) * 0.06;
+
+        if (!prefersReducedMotion) {
+          const rotY = currentX * 6.5;
+          const rotX = -currentY * 4.5;
+          const shiftX = currentX * 14;
+          const shiftY = currentY * 10;
+          logoStage.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          parallaxSun.style.transform = `translate3d(${-shiftX * 0.85}px, ${-shiftY * 0.85}px, 0)`;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Soft volumetric sunset clouds
+        clouds.forEach((cloud) => {
+          if (!prefersReducedMotion) {
+            cloud.xRatio += cloud.speed * dt;
+            if (cloud.xRatio > 1.2) cloud.xRatio = -0.2;
+            if (cloud.xRatio < -0.2) cloud.xRatio = 1.2;
+          }
+
+          const cx = cloud.xRatio * width - currentX * 22;
+          const cy = cloud.yRatio * height - currentY * 14;
+          const radius = Math.max(width * cloud.rxRatio, height * cloud.ryRatio);
+
+          const grad = ctx.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius);
+          if (cloud.warmth > 0.7) {
+            grad.addColorStop(0, `rgba(255, 134, 82, ${cloud.alpha})`);
+            grad.addColorStop(0.5, `rgba(184, 78, 58, ${cloud.alpha * 0.55})`);
+            grad.addColorStop(1, 'rgba(34, 28, 34, 0)');
+          } else {
+            grad.addColorStop(0, `rgba(82, 68, 76, ${cloud.alpha})`);
+            grad.addColorStop(0.55, `rgba(46, 40, 48, ${cloud.alpha * 0.5})`);
+            grad.addColorStop(1, 'rgba(20, 18, 22, 0)');
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1.45, 0.72);
+          ctx.translate(-cx, -cy);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Rising ambient sunset embers around the monument
+        embers.forEach((p) => {
+          if (!prefersReducedMotion) {
+            p.y -= p.vy * (dt * 0.06);
+            p.x += (p.vx + Math.sin(now * 0.001 + p.phase) * 0.00012) * (dt * 0.06);
+            if (p.y < 0.12) {
+              p.y = 0.98;
+              p.x = 0.25 + Math.random() * 0.5;
+            }
+          }
+
+          const px = p.x * width;
+          const py = p.y * height;
+          const flicker = 0.55 + 0.45 * Math.sin(now * 0.003 + p.phase);
+
+          ctx.fillStyle = `rgba(255, 178, 108, ${p.alpha * flicker})`;
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>

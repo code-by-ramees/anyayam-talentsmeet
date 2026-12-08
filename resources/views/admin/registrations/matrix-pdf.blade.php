@@ -40,6 +40,9 @@
             max-width: 1200px;
             box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
             border-radius: 6px;
+            /* Fill at least a full A4 landscape content area in browser preview */
+            min-height: 190mm;
+            box-sizing: border-box;
         }
 
         .sheet-header {
@@ -149,21 +152,65 @@
             text-align: center;
         }
 
+        /* ── Watermark ── */
+        .sheet-page {
+            position: relative;
+        }
+        .watermark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            /* stretch to full page in print */
+            min-height: inherit;
+        }
+        .watermark img.wm-logo {
+            width: 120px;
+            opacity: 0.07;
+        }
+        .watermark img.wm-title {
+            width: 480px;
+            max-width: 70%;
+            opacity: 0.07;
+        }
+        /* keep table content above watermark */
+        .sheet-header,
+        .matrix-wrap,
+        .alert {
+            position: relative;
+            z-index: 1;
+        }
+
         @media print {
             body {
                 background: #fff !important;
+                margin: 0;
+                padding: 0;
             }
             .no-print {
                 display: none !important;
             }
             .sheet-page {
                 margin: 0 !important;
-                padding: 0 !important;
+                padding: 8mm 8mm !important;
                 max-width: 100% !important;
+                min-height: 0 !important;
+                /* Exact A4 landscape page — margins handled by @page */
+                width: 100%;
+                height: 100vh;
                 box-shadow: none !important;
                 border-radius: 0 !important;
                 page-break-after: always;
                 break-after: page;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: column;
             }
             .sheet-page:last-child {
                 page-break-after: auto;
@@ -171,6 +218,7 @@
             }
             .matrix-wrap {
                 overflow: visible !important;
+                flex: 1;
             }
             table.matrix-table {
                 font-size: 9.5px;
@@ -184,6 +232,8 @@
                 font-size: 9px;
                 max-height: 114px;
             }
+            .watermark img.wm-logo  { opacity: 0.06; }
+            .watermark img.wm-title { opacity: 0.06; }
         }
     </style>
 </head>
@@ -255,20 +305,33 @@
         @endphp
 
         <div class="sheet-page">
+            {{-- Watermark: anyayam title image centered behind content --}}
+            <div class="watermark" aria-hidden="true">
+                <img class="wm-title"
+                     src="{{ asset('images/anyayam-title.png') }}"
+                     alt="">
+            </div>
+
             <!-- Header Info -->
-            <div class="sheet-header">
-                <div>
-                    <div class="fw-bold text-uppercase" style="font-size: 11px; color: #475569;">
-                        {{ $festName }} &bull; {{ $collegeName }}
-                    </div>
-                    <div class="fw-extrabold" style="font-size: 17px;">
-                        GROUP: {{ strtoupper($group->name) }}
-                        <span style="font-size: 12px; font-family: monospace; border: 1px solid #000; padding: 1px 6px; margin-left: 4px;">
-                            {{ $group->code }}
-                        </span>
+            <div class="sheet-header" style="align-items: flex-start;">
+                {{-- Logo pinned to top-left --}}
+                <div style="display: flex; align-items: flex-start; gap: 10px; position: relative; z-index: 1;">
+                    <img src="{{ asset('images/fest-logo-transparent.png') }}"
+                         alt="Fest Logo"
+                         style="height: 56px; width: auto; flex-shrink: 0; margin-top: 2px;">
+                    <div>
+                        <div class="fw-bold text-uppercase" style="font-size: 11px; color: #475569;">
+                            {{ $festName }} &bull; {{ $collegeName }}
+                        </div>
+                        <div class="fw-extrabold" style="font-size: 17px;">
+                            GROUP: {{ strtoupper($group->name) }}
+                            <span style="font-size: 12px; font-family: monospace; border: 1px solid #000; padding: 1px 6px; margin-left: 4px;">
+                                {{ $group->code }}
+                            </span>
+                        </div>
                     </div>
                 </div>
-                <div class="text-end">
+                <div class="text-end" style="position: relative; z-index: 1;">
                     <div class="fw-extrabold" style="font-size: 13px; color: #9b111e;">
                         {{ $stageLabel }}
                         @if($selectedSection)

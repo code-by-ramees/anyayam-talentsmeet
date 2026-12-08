@@ -132,11 +132,12 @@ class PortalController extends Controller
         $validated = $request->validate([
             'section_id' => ['required', 'exists:sections,id'],
             'name' => ['required', 'string', 'max:255'],
-            'uid' => ['required', 'string', 'max:100', 'unique:members,uid'],
+            'uid' => ['nullable', 'string', 'max:100', 'unique:members,uid'],
             'chest_number' => ['required', 'string', 'max:50', 'unique:members,chest_number'],
             'class_year' => ['required', 'string', 'in:H1,H2,D1,D2,D3,D4'],
         ]);
 
+        $validated['uid'] = $validated['uid'] ?? null;
         $validated['group_id'] = $group->id;
 
         $member = Member::create($validated);

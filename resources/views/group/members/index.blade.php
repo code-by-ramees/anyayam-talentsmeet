@@ -78,7 +78,7 @@
                                         <div class="fw-bold text-dark">{{ $m->name }}</div>
                                     </td>
                                     <td>
-                                        <span class="badge bg-light text-dark border font-monospace">{{ $m->uid }}</span>
+                                        <span class="badge bg-light text-dark border font-monospace">{{ $m->uid ?: '—' }}</span>
                                     </td>
                                     <td>
                                         @if($m->chest_number)
@@ -160,8 +160,8 @@
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">UID <span class="text-danger">*</span></label>
-                                <input type="text" name="uid" class="form-control" placeholder="e.g. UID1024" required>
+                                <label class="form-label fw-semibold">UID <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="text" name="uid" class="form-control" placeholder="e.g. UID1024">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Chest Number <span class="text-danger">*</span></label>

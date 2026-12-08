@@ -45,10 +45,9 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">UID <span
-                                            class="text-danger">*</span></label>
+                                    <label class="form-label fw-semibold">UID <span class="text-muted fw-normal">(optional)</span></label>
                                     <input type="text" name="uid" class="form-control"
-                                        placeholder="e.g. UID1024" value="{{ old('uid') }}" required>
+                                        placeholder="e.g. UID1024" value="{{ old('uid') }}">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Chest Number <span
