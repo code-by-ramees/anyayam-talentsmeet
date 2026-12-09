@@ -22,11 +22,15 @@
                         standings, awards won, and register participants for events.
                     </p>
 
-                    <!-- Hero CTA Buttons: Event Register & Leaderboard -->
+                    <!-- Hero CTA Buttons: Event Register, Schedule & Leaderboard -->
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <a href="<?php echo e(route('group.registrations.index')); ?>"
                             class="btn btn-light fw-bold rounded-pill px-3 py-2 shadow-sm btn-sm">
                             <i class="bi bi-clipboard-check-fill me-1 text-danger"></i> Event Register
+                        </a>
+                        <a href="<?php echo e(route('group.schedule')); ?>"
+                            class="btn btn-outline-light fw-semibold rounded-pill px-3 py-2 btn-sm">
+                            <i class="bi bi-calendar2-week-fill me-1 text-info"></i> Schedule
                         </a>
                         <a href="<?php echo e(route('group.rankings')); ?>"
                             class="btn btn-outline-light fw-semibold rounded-pill px-3 py-2 btn-sm">

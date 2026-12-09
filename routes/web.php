@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ProgramController;
 use App\Http\Controllers\Admin\RankingController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ResultController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Group\AuthController as GroupAuthController;
@@ -79,6 +80,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/programs/{program}', [ProgramController::class, 'update'])->name('programs.update');
         Route::delete('/programs/{program}', [ProgramController::class, 'destroy'])->name('programs.destroy');
 
+        // Event Schedules (Stage & Non-Stage)
+        Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+        Route::get('/schedules/create', [ScheduleController::class, 'create'])->name('schedules.create');
+        Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::get('/schedules/{schedule}/edit', [ScheduleController::class, 'edit'])->name('schedules.edit');
+        Route::put('/schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+        Route::patch('/schedules/{schedule}/toggle-publish', [ScheduleController::class, 'togglePublish'])->name('schedules.toggle-publish');
+        Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+
         // Event Registrations
         Route::get('/registrations', [RegistrationController::class, 'index'])->name('registrations.index');
         Route::get('/registrations/create', [RegistrationController::class, 'create'])->name('registrations.create');
@@ -141,6 +151,9 @@ Route::prefix('group')->name('group.')->group(function () {
 
         // Group Programs
         Route::get('/programs', [PortalController::class, 'programs'])->name('programs');
+
+        // Group Event Schedule (Stage & Non-Stage)
+        Route::get('/schedule', [PortalController::class, 'schedule'])->name('schedule');
 
         // Group Event Registrations
         Route::get('/registrations', [PortalController::class, 'registrations'])->name('registrations.index');

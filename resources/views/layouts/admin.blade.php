@@ -232,6 +232,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link nav-link-admin {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}"
+                            href="{{ route('admin.schedules.index') }}">
+                            <i class="bi bi-calendar2-week me-1"></i> Schedules
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link nav-link-admin {{ request()->routeIs('admin.registrations.*') ? 'active' : '' }}"
                             href="{{ route('admin.registrations.index') }}">
                             <i class="bi bi-clipboard-check me-1"></i> Registrations

@@ -58,6 +58,11 @@ class Program extends Model
         return $this->hasMany(ProgramRegistration::class);
     }
 
+    public function schedules()
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
     public function publishedResults()
     {
         return $this->hasMany(Result::class)->where('is_published', true);

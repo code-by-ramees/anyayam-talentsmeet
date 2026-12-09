@@ -239,10 +239,10 @@
                         </span>
                         <span class="fw-extrabold text-white"><?php echo e(auth()->user()->group->name ?? 'Group Portal'); ?></span>
                     </div>
-                        <small class="text-white-50 fs-xs d-none d-sm-block mt-1">
-                            <?php echo e(\App\Models\Setting::get('fest_name', "Masa Talents' Meet 26")); ?>
+                    <small class="text-white-50 fs-xs d-none d-sm-block mt-1">
+                        <?php echo e(\App\Models\Setting::get('fest_name', "Masa Talents' Meet 26")); ?>
 
-                        </small>
+                    </small>
                 </div>
             </a>
 
@@ -268,7 +268,13 @@
                     <li class="nav-item">
                         <a class="nav-link nav-link-group <?php echo e(request()->routeIs('group.programs*') ? 'active' : ''); ?>"
                             href="<?php echo e(route('group.programs')); ?>">
-                            <i class="bi bi-calendar-event me-1"></i> Programs & Schedule
+                            <i class="bi bi-calendar-event me-1"></i> Programs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-group <?php echo e(request()->routeIs('group.schedule*') ? 'active' : ''); ?>"
+                            href="<?php echo e(route('group.schedule')); ?>">
+                            <i class="bi bi-calendar2-week me-1"></i> Schedule
                         </a>
                     </li>
                     <li class="nav-item">

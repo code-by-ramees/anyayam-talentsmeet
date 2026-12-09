@@ -7,9 +7,14 @@
             <h2 class="h4 fw-bold mb-1">Eligible Programs & Schedule</h2>
             <p class="text-muted small mb-0"><?php echo e($group->name); ?> &bull; Competitions across Bakalooriyya & Sanaviyya Ulya.</p>
         </div>
-        <span class="badge bg-teal text-white px-3 py-2 rounded-pill fs-6" style="background-color: #9b111e;">
-            <i class="bi bi-layers-fill me-1"></i> Junior & Senior Programs
-        </span>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <a href="<?php echo e(route('group.schedule')); ?>" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold">
+                <i class="bi bi-calendar2-week me-1 text-danger"></i> View Event Schedule
+            </a>
+            <span class="badge bg-teal text-white px-3 py-2 rounded-pill fs-6" style="background-color: #9b111e;">
+                <i class="bi bi-layers-fill me-1"></i> Junior & Senior Programs
+            </span>
+        </div>
     </div>
 
     <!-- Filters Card -->

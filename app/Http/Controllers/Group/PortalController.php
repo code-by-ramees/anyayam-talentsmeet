@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Models\Program;
 use App\Models\ProgramRegistration;
 use App\Models\Result;
+use App\Models\Schedule;
 use App\Models\Section;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -202,6 +203,83 @@ class PortalController extends Controller
         $programs = $query->orderBy('name')->paginate(15)->withQueryString();
 
         return view('group.programs.index', compact('group', 'festName', 'programs', 'categories', 'sections'));
+    }
+
+    /**
+     * Event Schedule for Group (Separate Stage & Non-Stage tabs)
+     */
+    public function schedule(Request $request)
+    {
+        $group = $this->currentGroup();
+        $festName = Setting::get('fest_name', "Masa Talents' Meet 26");
+        $collegeName = Setting::get('college_name', "Shamsul Ulama Islamic & Arts College (SNEC)");
+        $sections = Section::where('status', true)->orderBy('name')->get();
+
+        $stageType = in_array($request->query('stage_type'), ['stage', 'non_stage'])
+            ? $request->query('stage_type')
+            : 'stage';
+
+        $myRegisteredCounts = ProgramRegistration::where('group_id', $group->id)
+            ->selectRaw('program_id, COUNT(*) as total')
+            ->groupBy('program_id')
+            ->pluck('total', 'program_id');
+
+        $availableDates = Schedule::where('is_published', true)
+            ->where('stage_type', $stageType)
+            ->select('schedule_date')
+            ->distinct()
+            ->orderBy('schedule_date')
+            ->pluck('schedule_date');
+
+        $query = Schedule::with(['program.section', 'program.category'])
+            ->where('is_published', true)
+            ->where('stage_type', $stageType);
+
+        if ($request->filled('date')) {
+            $query->whereDate('schedule_date', $request->date);
+        }
+
+        if ($request->filled('section_id')) {
+            $query->whereHas('program', fn($q) => $q->where('section_id', $request->section_id));
+        }
+
+        if ($request->boolean('only_mine')) {
+            $myProgramIds = $myRegisteredCounts->keys()->toArray();
+            $query->whereIn('program_id', empty($myProgramIds) ? [0] : $myProgramIds);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('venue', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%")
+                    ->orWhereHas('program', fn($pq) => $pq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
+            });
+        }
+
+        $schedules = $query->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->get();
+
+        $schedulesByDate = $schedules->groupBy(fn($s) => $s->schedule_date->format('Y-m-d'));
+
+        $stageCount = Schedule::where('is_published', true)->where('stage_type', 'stage')->count();
+        $nonStageCount = Schedule::where('is_published', true)->where('stage_type', 'non_stage')->count();
+
+        return view('group.schedule.index', compact(
+            'group',
+            'festName',
+            'collegeName',
+            'sections',
+            'stageType',
+            'availableDates',
+            'schedules',
+            'schedulesByDate',
+            'myRegisteredCounts',
+            'stageCount',
+            'nonStageCount'
+        ));
     }
 
     /**

@@ -180,7 +180,9 @@
                                         <span
                                             class="badge bg-secondary-subtle text-secondary border ms-1"><?php echo e(ucfirst($reg->program->type ?? 'individual')); ?></span>
                                         <?php if(($reg->program->type ?? '') === 'group' && ($reg->program->max_groups ?? 1) > 1): ?>
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Team #<?php echo e($reg->team_number ?? 1); ?></span>
+                                            <span
+                                                class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Team
+                                                #<?php echo e($reg->team_number ?? 1); ?></span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
@@ -283,14 +285,16 @@
                         <div class="modal-body">
                             <!-- Step 1: Select Program (Searchable + Grouped by Section) -->
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">Select Competition Program <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold">Select Competition Program <span
+                                        class="text-danger">*</span></label>
 
                                 
                                 <input type="hidden" name="program_id" id="modalProgramId" required>
 
                                 
                                 <div class="position-relative mb-1">
-                                    <span class="position-absolute top-50 translate-middle-y ms-3 text-muted" style="pointer-events:none;">
+                                    <span class="position-absolute top-50 translate-middle-y ms-3 text-muted"
+                                        style="pointer-events:none;">
                                         <i class="bi bi-search"></i>
                                     </span>
                                     <input type="text" id="programSearchInput" class="form-control ps-5"
@@ -298,13 +302,12 @@
                                 </div>
 
                                 
-                                <div id="programDropdown"
-                                    class="border rounded-3 bg-white shadow-sm"
+                                <div id="programDropdown" class="border rounded-3 bg-white shadow-sm"
                                     style="max-height:320px; overflow-y:auto; display:none;">
 
                                     <?php
                                         $grouped = $availablePrograms->groupBy(fn($p) => $p->section->name ?? 'Other');
-                                        $sectionColors = ['Sanaviyya Ulya'=>'#9b111e','Bakalooriyya'=>'#1d4ed8','General'=>'#15803d'];
+                                        $sectionColors = ['Sanaviyya Ulya' => '#9b111e', 'Bakalooriyya' => '#1d4ed8', 'General' => '#15803d'];
                                     ?>
 
                                     <?php $__currentLoopData = $grouped; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sectionName => $progs): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -317,12 +320,9 @@
                                             </div>
                                             <?php $__currentLoopData = $progs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prg): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                                 <div class="program-option px-3 py-2 d-flex align-items-center justify-content-between gap-2"
-                                                    style="cursor:pointer; border-bottom:1px solid #f1f5f9;"
-                                                    data-id="<?php echo e($prg->id); ?>"
-                                                    data-name="<?php echo e($prg->name); ?>"
-                                                    data-code="<?php echo e($prg->code); ?>"
-                                                    data-section="<?php echo e($prg->section->name); ?>"
-                                                    data-type="<?php echo e($prg->type); ?>"
+                                                    style="cursor:pointer; border-bottom:1px solid #f1f5f9;" data-id="<?php echo e($prg->id); ?>"
+                                                    data-name="<?php echo e($prg->name); ?>" data-code="<?php echo e($prg->code); ?>"
+                                                    data-section="<?php echo e($prg->section->name); ?>" data-type="<?php echo e($prg->type); ?>"
                                                     data-max="<?php echo e($prg->max_participants); ?>"
                                                     data-search="<?php echo e(strtolower($prg->name . ' ' . $prg->code . ' ' . $prg->section->name . ' ' . $prg->stage_label)); ?>"
                                                     onmouseenter="this.style.background='#fef2f2'"
@@ -359,8 +359,8 @@
                                         style="background:#fef2f2; color:#9b111e; border:1px solid #fca5a5; font-size:12px;">
                                         <i class="bi bi-check-circle-fill me-1"></i>
                                         <span id="selectedProgramLabel"></span>
-                                        <button type="button" onclick="clearProgramSelection()"
-                                            class="btn-close btn-close ms-2" style="font-size:9px;"></button>
+                                        <button type="button" onclick="clearProgramSelection()" class="btn-close btn-close ms-2"
+                                            style="font-size:9px;"></button>
                                     </span>
                                 </div>
                             </div>
@@ -387,9 +387,11 @@
 
                             <!-- Team Selector (shown for Group events with Max Groups > 1) -->
                             <div id="modalTeamSelectBox" class="mb-3 d-none">
-                                <label class="form-label fw-semibold">Select Team / Group <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold">Select Team / Group <span
+                                        class="text-danger">*</span></label>
                                 <select name="team_number" id="modalTeamSelect" class="form-select"></select>
-                                <small class="text-muted">This event allows multiple teams per house. Choose which team you are adding members to.</small>
+                                <small class="text-muted">This event allows multiple teams per house. Choose which team you are
+                                    adding members to.</small>
                             </div>
 
                             <!-- Step 2: Member Selection -->
@@ -445,20 +447,20 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 // ── Custom searchable program picker ──────────────────────────
-                const searchInput      = document.getElementById('programSearchInput');
-                const dropdown         = document.getElementById('programDropdown');
-                const hiddenInput      = document.getElementById('modalProgramId');
-                const chip             = document.getElementById('selectedProgramChip');
-                const chipLabel        = document.getElementById('selectedProgramLabel');
-                const noResults        = document.getElementById('noResultsMsg');
-                const programInfo      = document.getElementById('modalProgramInfo');
-                const teamSelectBox    = document.getElementById('modalTeamSelectBox');
-                const teamSelect       = document.getElementById('modalTeamSelect');
-                const membersLoading   = document.getElementById('modalMembersLoading');
+                const searchInput = document.getElementById('programSearchInput');
+                const dropdown = document.getElementById('programDropdown');
+                const hiddenInput = document.getElementById('modalProgramId');
+                const chip = document.getElementById('selectedProgramChip');
+                const chipLabel = document.getElementById('selectedProgramLabel');
+                const noResults = document.getElementById('noResultsMsg');
+                const programInfo = document.getElementById('modalProgramInfo');
+                const teamSelectBox = document.getElementById('modalTeamSelectBox');
+                const teamSelect = document.getElementById('modalTeamSelect');
+                const membersLoading = document.getElementById('modalMembersLoading');
                 const membersContainer = document.getElementById('modalMembersContainer');
-                const submitBtn        = document.getElementById('modalSubmitBtn');
-                let remainingSlots     = 0;
-                let currentData        = null;
+                const submitBtn = document.getElementById('modalSubmitBtn');
+                let remainingSlots = 0;
+                let currentData = null;
 
                 // Show dropdown when user focuses the search box
                 searchInput.addEventListener('focus', () => dropdown.style.display = 'block');
@@ -493,12 +495,12 @@
                 });
 
                 function selectProgram(opt) {
-                    const id      = opt.dataset.id;
-                    const name    = opt.dataset.name;
-                    const code    = opt.dataset.code;
+                    const id = opt.dataset.id;
+                    const name = opt.dataset.name;
+                    const code = opt.dataset.code;
                     const section = opt.dataset.section;
-                    const type    = opt.dataset.type;
-                    const max     = opt.dataset.max;
+                    const type = opt.dataset.type;
+                    const max = opt.dataset.max;
 
                     hiddenInput.value = id;
                     chipLabel.textContent = `${name} (${code}) · ${section}`;
@@ -560,17 +562,17 @@
                         const sectionBadge = `<span class="badge bg-light text-dark border ms-2">${m.section_name} &bull; ${m.class_year}</span>`;
 
                         html += `
-                            <label class="list-group-item d-flex align-items-center gap-3 py-2 ${(m.is_registered || !hasChest) ? 'bg-light text-muted' : ''}">
-                                <input class="form-check-input modal-member-checkbox flex-shrink-0" type="checkbox" name="member_ids[]" value="${m.id}" ${disabled}>
-                                <div class="flex-grow-1">
-                                    <div class="fw-semibold text-dark">${m.name} ${sectionBadge}</div>
-                                    <div class="small mt-1 d-flex align-items-center gap-2">
-                                        ${chestBadge}
-                                        <span class="text-muted font-monospace"><i class="bi bi-upc-scan me-1"></i>${m.uid || ''}</span>
-                                    </div>
-                                </div>
-                                ${badgeText}
-                            </label>`;
+                                            <label class="list-group-item d-flex align-items-center gap-3 py-2 ${(m.is_registered || !hasChest) ? 'bg-light text-muted' : ''}">
+                                                <input class="form-check-input modal-member-checkbox flex-shrink-0" type="checkbox" name="member_ids[]" value="${m.id}" ${disabled}>
+                                                <div class="flex-grow-1">
+                                                    <div class="fw-semibold text-dark">${m.name} ${sectionBadge}</div>
+                                                    <div class="small mt-1 d-flex align-items-center gap-2">
+                                                        ${chestBadge}
+                                                        <span class="text-muted font-monospace"><i class="bi bi-upc-scan me-1"></i>${m.uid || ''}</span>
+                                                    </div>
+                                                </div>
+                                                ${badgeText}
+                                            </label>`;
                     });
                     html += '</div>';
                     membersContainer.innerHTML = html;

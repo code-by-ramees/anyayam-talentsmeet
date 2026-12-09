@@ -232,6 +232,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link nav-link-admin <?php echo e(request()->routeIs('admin.schedules.*') ? 'active' : ''); ?>"
+                            href="<?php echo e(route('admin.schedules.index')); ?>">
+                            <i class="bi bi-calendar2-week me-1"></i> Schedules
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link nav-link-admin <?php echo e(request()->routeIs('admin.registrations.*') ? 'active' : ''); ?>"
                             href="<?php echo e(route('admin.registrations.index')); ?>">
                             <i class="bi bi-clipboard-check me-1"></i> Registrations
