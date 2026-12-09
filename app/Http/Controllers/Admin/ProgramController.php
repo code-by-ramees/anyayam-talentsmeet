@@ -64,9 +64,11 @@ class ProgramController extends Controller
             'stage_type' => ['required', 'in:stage,non_stage'],
             'type' => ['required', 'in:individual,group'],
             'max_participants' => ['nullable', 'integer', 'min:1'],
+            'max_groups' => ['nullable', 'integer', 'min:1'],
+            'max_members' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $validated['max_participants'] = $validated['max_participants'] ?: 1;
+        $validated = $this->resolveCapacityFields($validated);
         $validated['status'] = 'scheduled';
 
         $program = Program::create($validated);
@@ -93,16 +95,39 @@ class ProgramController extends Controller
             'stage_type' => ['required', 'in:stage,non_stage'],
             'type' => ['required', 'in:individual,group'],
             'max_participants' => ['nullable', 'integer', 'min:1'],
+            'max_groups' => ['nullable', 'integer', 'min:1'],
+            'max_members' => ['nullable', 'integer', 'min:1'],
             'status' => ['required', 'in:scheduled,ongoing,completed,cancelled'],
         ]);
 
-        $validated['max_participants'] = $validated['max_participants'] ?: 1;
+        $validated = $this->resolveCapacityFields($validated);
 
         $program->update($validated);
         ActivityLog::record('PROGRAM_UPDATED', "Updated program {$program->name}.");
 
         return redirect()->route('admin.programs.index')
             ->with('success', "Program '{$program->name}' updated successfully.");
+    }
+
+    /**
+     * Normalize group/member capacity fields and keep max_participants synchronized.
+     */
+    private function resolveCapacityFields(array $validated): array
+    {
+        if ($validated['type'] === 'group') {
+            $maxGroups = (int) ($validated['max_groups'] ?? 1);
+            $maxMembers = (int) ($validated['max_members'] ?? 1);
+            $validated['max_groups'] = max(1, $maxGroups);
+            $validated['max_members'] = max(1, $maxMembers);
+            $validated['max_participants'] = $validated['max_groups'] * $validated['max_members'];
+        } else {
+            $maxParticipants = max(1, (int) ($validated['max_participants'] ?? 1));
+            $validated['max_participants'] = $maxParticipants;
+            $validated['max_groups'] = 1;
+            $validated['max_members'] = $maxParticipants;
+        }
+
+        return $validated;
     }
 
     public function destroy(Program $program)

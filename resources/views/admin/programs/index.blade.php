@@ -105,7 +105,7 @@
                                         </span>
                                     @else
                                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">
-                                            <i class="bi bi-people me-1"></i> Group ({{ $prog->max_participants }} max)
+                                            <i class="bi bi-people me-1"></i> Group ({{ $prog->max_groups ?? 1 }} grp &times; {{ $prog->max_members ?? $prog->max_participants }} mem)
                                         </span>
                                     @endif
                                 </td>

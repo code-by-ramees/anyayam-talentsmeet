@@ -89,6 +89,7 @@ class RegistrationController extends Controller
         $validated = $request->validate([
             'group_id' => ['required', 'exists:groups,id'],
             'program_id' => ['required', 'exists:programs,id'],
+            'team_number' => ['nullable', 'integer', 'min:1'],
             'member_ids' => ['required', 'array', 'min:1'],
             'member_ids.*' => ['exists:members,id'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -101,10 +102,6 @@ class RegistrationController extends Controller
         if (in_array($program->status, ['completed', 'cancelled'])) {
             return back()->with('error', "Cannot register for a program that is {$program->status}.")->withInput();
         }
-
-        $existingCount = ProgramRegistration::where('program_id', $program->id)
-            ->where('group_id', $group->id)
-            ->count();
 
         $newMemberIds = array_unique($validated['member_ids']);
         $newCount = count($newMemberIds);
@@ -120,9 +117,33 @@ class RegistrationController extends Controller
             return back()->with('error', "The following member(s) are already registered for '{$program->name}': {$memberNames}")->withInput();
         }
 
-        // Check max participants limit for this group in this program
-        if (($existingCount + $newCount) > $program->max_participants) {
-            return back()->with('error', "Cannot register {$newCount} member(s). Maximum allowed participants per group for '{$program->name}' is {$program->max_participants} (Already registered: {$existingCount}).")->withInput();
+        $teamNumber = 1;
+        if ($program->type === 'group') {
+            $maxGroups = max(1, (int) ($program->max_groups ?? 1));
+            $maxMembers = max(1, (int) ($program->max_members ?? $program->max_participants ?? 1));
+            $teamNumber = (int) ($validated['team_number'] ?? 1);
+
+            if ($teamNumber < 1 || $teamNumber > $maxGroups) {
+                return back()->with('error', "Invalid team selection. Maximum allowed groups/teams per house for '{$program->name}' is {$maxGroups}.")->withInput();
+            }
+
+            $teamExistingCount = ProgramRegistration::where('program_id', $program->id)
+                ->where('group_id', $group->id)
+                ->where('team_number', $teamNumber)
+                ->count();
+
+            if (($teamExistingCount + $newCount) > $maxMembers) {
+                $teamLabel = $maxGroups > 1 ? " in Team #{$teamNumber}" : '';
+                return back()->with('error', "Cannot register {$newCount} member(s){$teamLabel}. Maximum allowed members per group for '{$program->name}' is {$maxMembers} (Already registered{$teamLabel}: {$teamExistingCount}).")->withInput();
+            }
+        } else {
+            $existingCount = ProgramRegistration::where('program_id', $program->id)
+                ->where('group_id', $group->id)
+                ->count();
+
+            if (($existingCount + $newCount) > $program->max_participants) {
+                return back()->with('error', "Cannot register {$newCount} member(s). Maximum allowed participants per group for '{$program->name}' is {$program->max_participants} (Already registered: {$existingCount}).")->withInput();
+            }
         }
 
         $isGeneralProgram = strtolower($program->section->name) === 'general' || strtoupper($program->section->code) === 'GEN';
@@ -148,6 +169,7 @@ class RegistrationController extends Controller
                 'program_id' => $program->id,
                 'group_id' => $group->id,
                 'member_id' => $member->id,
+                'team_number' => $teamNumber,
                 'chest_number' => $member->chest_number,
                 'registered_by' => 'admin',
                 'notes' => $validated['notes'] ?? null,
@@ -218,11 +240,23 @@ class RegistrationController extends Controller
             ->pluck('member_id')
             ->toArray();
 
-        $groupRegisteredCount = ProgramRegistration::where('program_id', $program->id)
+        $groupRegs = ProgramRegistration::where('program_id', $program->id)
             ->where('group_id', $group->id)
-            ->count();
+            ->get(['member_id', 'team_number']);
 
-        $remainingSlots = max(0, $program->max_participants - $groupRegisteredCount);
+        $groupRegisteredCount = $groupRegs->count();
+        $maxGroups = $program->type === 'group' ? max(1, (int) ($program->max_groups ?? 1)) : 1;
+        $maxMembers = $program->type === 'group'
+            ? max(1, (int) ($program->max_members ?? $program->max_participants ?? 1))
+            : max(1, (int) $program->max_participants);
+
+        $teamCounts = [];
+        for ($t = 1; $t <= $maxGroups; $t++) {
+            $teamCounts[$t] = $groupRegs->where('team_number', $t)->count();
+        }
+
+        $totalLimit = $program->type === 'group' ? ($maxGroups * $maxMembers) : $maxMembers;
+        $remainingSlots = max(0, $totalLimit - $groupRegisteredCount);
 
         $memberData = $members->map(function ($m) use ($alreadyRegisteredMemberIds) {
             return [
@@ -243,10 +277,13 @@ class RegistrationController extends Controller
                 'name' => $program->name,
                 'code' => $program->code,
                 'type' => $program->type,
-                'max_participants' => $program->max_participants,
+                'max_groups' => $maxGroups,
+                'max_members' => $maxMembers,
+                'max_participants' => $totalLimit,
                 'section_name' => $program->section->name,
                 'is_general' => $isGeneral,
             ],
+            'team_counts' => $teamCounts,
             'group_registered_count' => $groupRegisteredCount,
             'remaining_slots' => $remainingSlots,
             'members' => $memberData,

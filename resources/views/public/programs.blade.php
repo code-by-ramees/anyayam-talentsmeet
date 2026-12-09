@@ -110,8 +110,12 @@
                                 </div>
                                 <div class="d-flex justify-content-between mb-1">
                                     <span class="text-muted">Participation:</span>
-                                    <span class="badge bg-white text-dark border text-capitalize">{{ $prog->type }} (Max
-                                        {{ $prog->max_participants }})</span>
+                                    @if($prog->type === 'group')
+                                        <span class="badge bg-white text-dark border">Group ({{ $prog->max_groups ?? 1 }} Grp &times; {{ $prog->max_members ?? $prog->max_participants }} Mem)</span>
+                                    @else
+                                        <span class="badge bg-white text-dark border text-capitalize">{{ $prog->type }} (Max
+                                            {{ $prog->max_participants }})</span>
+                                    @endif
                                 </div>
                                 <div class="d-flex justify-content-between">
                                     <span class="text-muted">Program Nature:</span>

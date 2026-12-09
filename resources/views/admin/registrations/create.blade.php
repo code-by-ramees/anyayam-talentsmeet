@@ -58,15 +58,22 @@
                                             Section: <strong id="boxSectionName">General</strong> &bull;
                                             Type: <span id="boxProgramType"
                                                 class="badge bg-light text-dark border">Individual</span> &bull;
-                                            Max Participants per Group: <strong id="boxMaxParticipants">1</strong>
+                                            <span id="boxLimitText">Max Participants per Group: <strong id="boxMaxParticipants">1</strong></span>
                                         </div>
                                     </div>
                                     <div class="text-end">
-                                        <div class="small text-muted">Already Registered for this Group:</div>
+                                        <div class="small text-muted" id="boxRegisteredLabel">Already Registered for this Group:</div>
                                         <span class="badge bg-primary fs-6" id="boxRegisteredCount">0</span> / <span
                                             id="boxTotalLimit">1</span>
                                     </div>
                                 </div>
+                            </div>
+
+                            <!-- Team Selector (shown for Group events with Max Groups > 1) -->
+                            <div id="teamSelectBox" class="mb-4 d-none">
+                                <label class="form-label fw-semibold">Select Team / Group <span class="text-danger">*</span></label>
+                                <select name="team_number" id="teamSelect" class="form-select"></select>
+                                <small class="text-muted">This group event allows multiple teams per house. Select which team to enroll members into.</small>
                             </div>
 
                             <!-- Member Selection Box -->
@@ -145,6 +152,8 @@
         document.addEventListener('DOMContentLoaded', function () {
             const groupSelect = document.getElementById('groupSelect');
             const programSelect = document.getElementById('programSelect');
+            const teamSelectBox = document.getElementById('teamSelectBox');
+            const teamSelect = document.getElementById('teamSelect');
             const membersContainer = document.getElementById('membersContainer');
             const membersLoading = document.getElementById('membersLoading');
             const membersPlaceholder = document.getElementById('membersPlaceholder');
@@ -154,13 +163,100 @@
 
             let maxAllowed = 1;
             let remainingSlots = 1;
+            let currentData = null;
+
+            function renderAdminMembers(data) {
+                const isMultiTeam = data.program.type === 'group' && data.program.max_groups > 1;
+                const maxPerTeam = data.program.type === 'group' ? data.program.max_members : data.program.max_participants;
+                const selectedTeam = isMultiTeam ? parseInt(teamSelect.value || '1') : 1;
+                const teamCount = (data.team_counts && data.team_counts[selectedTeam]) ? data.team_counts[selectedTeam] : 0;
+
+                maxAllowed = maxPerTeam;
+                remainingSlots = Math.max(0, maxPerTeam - teamCount);
+
+                slotsRemainingText.innerHTML = isMultiTeam
+                    ? `Available slots for Team #${selectedTeam}: <strong class="text-teal">${remainingSlots}</strong> of ${maxPerTeam}`
+                    : `Available slots for this group: <strong class="text-teal">${remainingSlots}</strong> of ${maxPerTeam}`;
+
+                if (remainingSlots <= 0) {
+                    const msg = isMultiTeam
+                        ? `Team #${selectedTeam} already has the maximum ${maxPerTeam} member(s). Choose another team above if available.`
+                        : `Maximum participant limit (${maxPerTeam}) for this group has already been reached for this program.`;
+                    membersContainer.innerHTML = `<div class="alert alert-warning mb-0 small text-center"><i class="bi bi-exclamation-triangle-fill me-1"></i> ${msg}</div>`;
+                    submitBtn.disabled = true;
+                    return;
+                }
+
+                if (data.members.length === 0) {
+                    membersContainer.innerHTML = `<div class="alert alert-secondary mb-0 small text-center"><i class="bi bi-person-x me-1"></i> No eligible members found in this group for section: <strong>${data.program.section_name}</strong>.</div>`;
+                    submitBtn.disabled = true;
+                    return;
+                }
+
+                let html = '<div class="list-group list-group-flush">';
+                data.members.forEach(m => {
+                    const hasChest = m.has_chest_number && m.chest_number;
+                    const disabled = (m.is_registered || !hasChest) ? 'disabled' : '';
+
+                    let badgeText = '';
+                    if (m.is_registered) {
+                        badgeText = '<span class="badge bg-secondary ms-auto">Already Registered</span>';
+                    } else if (!hasChest) {
+                        badgeText = '<span class="badge bg-danger ms-auto"><i class="bi bi-exclamation-triangle-fill me-1"></i>Chest No Required</span>';
+                    }
+
+                    const chestBadge = hasChest
+                        ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace fw-bold me-1">#${m.chest_number}</span>`
+                        : `<span class="badge bg-warning-subtle text-danger border border-warning-subtle me-1"><i class="bi bi-x-circle me-1"></i>No Chest No</span>`;
+
+                    const sectionBadge = `<span class="badge bg-light text-dark border ms-2">${m.section_name} &bull; ${m.class_year}</span>`;
+
+                    html += `
+                                <label class="list-group-item d-flex align-items-center gap-3 py-2 ${(m.is_registered || !hasChest) ? 'bg-light text-muted' : ''}">
+                                    <input class="form-check-input member-checkbox flex-shrink-0" type="checkbox" name="member_ids[]" value="${m.id}" ${disabled}>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold text-dark">${m.name} ${sectionBadge}</div>
+                                        <div class="small mt-1 d-flex align-items-center gap-2">
+                                            ${chestBadge}
+                                            <span class="text-muted font-monospace"><i class="bi bi-upc-scan me-1"></i>${m.uid || ''}</span>
+                                        </div>
+                                    </div>
+                                    ${badgeText}
+                                </label>
+                            `;
+                });
+                html += '</div>';
+
+                membersContainer.innerHTML = html;
+                updateSubmitState();
+
+                const checkboxes = membersContainer.querySelectorAll('.member-checkbox:not(:disabled)');
+                checkboxes.forEach(cb => {
+                    cb.addEventListener('change', function () {
+                        const checkedCount = membersContainer.querySelectorAll('.member-checkbox:checked').length;
+                        if (checkedCount > remainingSlots) {
+                            this.checked = false;
+                            alert(`You can only select up to ${remainingSlots} participant(s) for this ${isMultiTeam ? 'team' : 'program'}.`);
+                        }
+                        updateSubmitState();
+                    });
+                });
+            }
+
+            teamSelect.addEventListener('change', function () {
+                if (currentData) {
+                    renderAdminMembers(currentData);
+                }
+            });
 
             function fetchMembers() {
                 const groupId = groupSelect.value;
                 const programId = programSelect.value;
 
                 if (!groupId || !programId) {
+                    currentData = null;
                     programDetailsBox.classList.add('d-none');
+                    teamSelectBox.classList.add('d-none');
                     membersContainer.innerHTML = '<div class="text-muted text-center py-4 small"><i class="bi bi-people display-6 d-block mb-2 text-secondary"></i>Please select both a group and a program to view eligible members.</div>';
                     submitBtn.disabled = true;
                     slotsRemainingText.textContent = 'Select a group and program first';
@@ -182,81 +278,46 @@
                             return;
                         }
 
+                        currentData = data;
+
                         // Update Program Details Box
                         programDetailsBox.classList.remove('d-none');
                         document.getElementById('boxProgramName').textContent = data.program.name + ' (' + data.program.code + ')';
                         document.getElementById('boxSectionName').textContent = data.program.section_name;
                         document.getElementById('boxProgramType').textContent = data.program.type.toUpperCase();
-                        document.getElementById('boxMaxParticipants').textContent = data.program.max_participants;
+
+                        const boxLimitText = document.getElementById('boxLimitText');
+                        if (data.program.type === 'group') {
+                            boxLimitText.innerHTML = `Max Groups: <strong>${data.program.max_groups}</strong> &bull; Max Members/Group: <strong>${data.program.max_members}</strong>`;
+                        } else {
+                            boxLimitText.innerHTML = `Max Participants per Group: <strong>${data.program.max_participants}</strong>`;
+                        }
+
                         document.getElementById('boxRegisteredCount').textContent = data.group_registered_count;
                         document.getElementById('boxTotalLimit').textContent = data.program.max_participants;
 
-                        maxAllowed = data.program.max_participants;
-                        remainingSlots = data.remaining_slots;
-
-                        slotsRemainingText.innerHTML = `Available slots for this group: <strong class="text-teal">${remainingSlots}</strong> of ${maxAllowed}`;
-
-                        if (remainingSlots <= 0) {
-                            membersContainer.innerHTML = `<div class="alert alert-warning mb-0 small text-center"><i class="bi bi-exclamation-triangle-fill me-1"></i> Maximum participant limit (${maxAllowed}) for this group has already been reached for this program.</div>`;
-                            submitBtn.disabled = true;
-                            return;
-                        }
-
-                        if (data.members.length === 0) {
-                            membersContainer.innerHTML = `<div class="alert alert-secondary mb-0 small text-center"><i class="bi bi-person-x me-1"></i> No eligible members found in this group for section: <strong>${data.program.section_name}</strong>.</div>`;
-                            submitBtn.disabled = true;
-                            return;
-                        }
-
-                        let html = '<div class="list-group list-group-flush">';
-                        data.members.forEach(m => {
-                            const hasChest = m.has_chest_number && m.chest_number;
-                            const disabled = (m.is_registered || !hasChest) ? 'disabled' : '';
-
-                            let badgeText = '';
-                            if (m.is_registered) {
-                                badgeText = '<span class="badge bg-secondary ms-auto">Already Registered</span>';
-                            } else if (!hasChest) {
-                                badgeText = '<span class="badge bg-danger ms-auto"><i class="bi bi-exclamation-triangle-fill me-1"></i>Chest No Required</span>';
-                            }
-
-                            const chestBadge = hasChest
-                                ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace fw-bold me-1">#${m.chest_number}</span>`
-                                : `<span class="badge bg-warning-subtle text-danger border border-warning-subtle me-1"><i class="bi bi-x-circle me-1"></i>No Chest No</span>`;
-
-                            const sectionBadge = `<span class="badge bg-light text-dark border ms-2">${m.section_name} &bull; ${m.class_year}</span>`;
-
-                            html += `
-                                        <label class="list-group-item d-flex align-items-center gap-3 py-2 ${(m.is_registered || !hasChest) ? 'bg-light text-muted' : ''}">
-                                            <input class="form-check-input member-checkbox flex-shrink-0" type="checkbox" name="member_ids[]" value="${m.id}" ${disabled}>
-                                            <div class="flex-grow-1">
-                                                <div class="fw-semibold text-dark">${m.name} ${sectionBadge}</div>
-                                                <div class="small mt-1 d-flex align-items-center gap-2">
-                                                    ${chestBadge}
-                                                    <span class="text-muted font-monospace"><i class="bi bi-upc-scan me-1"></i>${m.uid}</span>
-                                                </div>
-                                            </div>
-                                            ${badgeText}
-                                        </label>
-                                    `;
-                        });
-                        html += '</div>';
-
-                        membersContainer.innerHTML = html;
-                        updateSubmitState();
-
-                        // Add listener to checkboxes to prevent selecting more than remaining slots
-                        const checkboxes = membersContainer.querySelectorAll('.member-checkbox:not(:disabled)');
-                        checkboxes.forEach(cb => {
-                            cb.addEventListener('change', function () {
-                                const checkedCount = membersContainer.querySelectorAll('.member-checkbox:checked').length;
-                                if (checkedCount > remainingSlots) {
-                                    this.checked = false;
-                                    alert(`You can only select up to ${remainingSlots} participant(s) for this program.`);
+                        if (data.program.type === 'group' && data.program.max_groups > 1) {
+                            teamSelectBox.classList.remove('d-none');
+                            let teamOpts = '';
+                            let firstAvailableTeam = 1;
+                            let foundOpen = false;
+                            for (let t = 1; t <= data.program.max_groups; t++) {
+                                const cnt = (data.team_counts && data.team_counts[t]) ? data.team_counts[t] : 0;
+                                const isFull = cnt >= data.program.max_members;
+                                if (!foundOpen && !isFull) {
+                                    firstAvailableTeam = t;
+                                    foundOpen = true;
                                 }
-                                updateSubmitState();
-                            });
-                        });
+                                teamOpts += `<option value="${t}">Team #${t} (${cnt} / ${data.program.max_members} members)${isFull ? ' — FULL' : ''}</option>`;
+                            }
+                            teamSelect.innerHTML = teamOpts;
+                            teamSelect.value = String(firstAvailableTeam);
+                        } else {
+                            teamSelectBox.classList.add('d-none');
+                            teamSelect.innerHTML = '<option value="1">Team #1</option>';
+                        }
+
+                        renderAdminMembers(data);
                     })
                     .catch(err => {
                         membersLoading.classList.add('d-none');

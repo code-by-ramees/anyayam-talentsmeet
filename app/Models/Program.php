@@ -16,11 +16,15 @@ class Program extends Model
         'category_id',
         'stage_type',
         'type',
+        'max_groups',
+        'max_members',
         'max_participants',
         'status',
     ];
 
     protected $casts = [
+        'max_groups' => 'integer',
+        'max_members' => 'integer',
         'max_participants' => 'integer',
     ];
 

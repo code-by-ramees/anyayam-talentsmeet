@@ -14,9 +14,14 @@ class ProgramRegistration extends Model
         'program_id',
         'group_id',
         'member_id',
+        'team_number',
         'chest_number',
         'registered_by',
         'notes',
+    ];
+
+    protected $casts = [
+        'team_number' => 'integer',
     ];
 
     public function program(): BelongsTo

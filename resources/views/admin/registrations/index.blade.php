@@ -201,6 +201,9 @@
                                             class="badge bg-light text-muted border font-monospace">{{ $reg->program->code ?? '' }}</span>
                                         <span
                                             class="badge bg-secondary-subtle text-secondary border ms-1">{{ ucfirst($reg->program->type ?? 'individual') }}</span>
+                                        @if(($reg->program->type ?? '') === 'group' && ($reg->program->max_groups ?? 1) > 1)
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Team #{{ $reg->team_number ?? 1 }}</span>
+                                        @endif
                                     </td>
                                     <td>
                                         <span

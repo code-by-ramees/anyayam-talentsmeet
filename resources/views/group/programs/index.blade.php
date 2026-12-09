@@ -100,7 +100,11 @@
                         <div class="bg-light p-3 rounded-3 mb-3 mt-auto">
                             <div class="d-flex justify-content-between text-muted small py-1 border-bottom">
                                 <span><i class="bi bi-person me-1"></i> Participation:</span>
-                                <span class="fw-semibold text-dark text-capitalize">{{ $prog->type }} (Max: {{ $prog->max_participants }})</span>
+                                @if($prog->type === 'group')
+                                    <span class="fw-semibold text-dark">Group ({{ $prog->max_groups ?? 1 }} Grp &times; {{ $prog->max_members ?? $prog->max_participants }} Mem)</span>
+                                @else
+                                    <span class="fw-semibold text-dark text-capitalize">{{ $prog->type }} (Max: {{ $prog->max_participants }})</span>
+                                @endif
                             </div>
                             <div class="d-flex justify-content-between text-muted small py-1">
                                 <span><i class="bi bi-palette me-1"></i> Nature:</span>

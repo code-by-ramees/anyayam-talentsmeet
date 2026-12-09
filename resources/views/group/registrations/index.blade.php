@@ -178,6 +178,11 @@
                                             class="badge bg-light text-muted border font-monospace">{{ $reg->program->code ?? '' }}</span>
                                         <span
                                             class="badge bg-secondary-subtle text-secondary border ms-1">{{ ucfirst($reg->program->type ?? 'individual') }}</span>
+                                        @if(($reg->program->type ?? '') === 'group' && ($reg->program->max_groups ?? 1) > 1)
+                                            <span
+                                                class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Team
+                                                #{{ $reg->team_number ?? 1 }}</span>
+                                        @endif
                                     </td>
                                     <td>
                                         <span
@@ -275,14 +280,16 @@
                         <div class="modal-body">
                             <!-- Step 1: Select Program (Searchable + Grouped by Section) -->
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">Select Competition Program <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold">Select Competition Program <span
+                                        class="text-danger">*</span></label>
 
                                 {{-- Hidden real input for form submission --}}
                                 <input type="hidden" name="program_id" id="modalProgramId" required>
 
                                 {{-- Search box --}}
                                 <div class="position-relative mb-1">
-                                    <span class="position-absolute top-50 translate-middle-y ms-3 text-muted" style="pointer-events:none;">
+                                    <span class="position-absolute top-50 translate-middle-y ms-3 text-muted"
+                                        style="pointer-events:none;">
                                         <i class="bi bi-search"></i>
                                     </span>
                                     <input type="text" id="programSearchInput" class="form-control ps-5"
@@ -290,13 +297,12 @@
                                 </div>
 
                                 {{-- Custom dropdown panel --}}
-                                <div id="programDropdown"
-                                    class="border rounded-3 bg-white shadow-sm"
+                                <div id="programDropdown" class="border rounded-3 bg-white shadow-sm"
                                     style="max-height:320px; overflow-y:auto; display:none;">
 
                                     @php
                                         $grouped = $availablePrograms->groupBy(fn($p) => $p->section->name ?? 'Other');
-                                        $sectionColors = ['Sanaviyya Ulya'=>'#9b111e','Bakalooriyya'=>'#1d4ed8','General'=>'#15803d'];
+                                        $sectionColors = ['Sanaviyya Ulya' => '#9b111e', 'Bakalooriyya' => '#1d4ed8', 'General' => '#15803d'];
                                     @endphp
 
                                     @foreach($grouped as $sectionName => $progs)
@@ -308,12 +314,9 @@
                                             </div>
                                             @foreach($progs as $prg)
                                                 <div class="program-option px-3 py-2 d-flex align-items-center justify-content-between gap-2"
-                                                    style="cursor:pointer; border-bottom:1px solid #f1f5f9;"
-                                                    data-id="{{ $prg->id }}"
-                                                    data-name="{{ $prg->name }}"
-                                                    data-code="{{ $prg->code }}"
-                                                    data-section="{{ $prg->section->name }}"
-                                                    data-type="{{ $prg->type }}"
+                                                    style="cursor:pointer; border-bottom:1px solid #f1f5f9;" data-id="{{ $prg->id }}"
+                                                    data-name="{{ $prg->name }}" data-code="{{ $prg->code }}"
+                                                    data-section="{{ $prg->section->name }}" data-type="{{ $prg->type }}"
                                                     data-max="{{ $prg->max_participants }}"
                                                     data-search="{{ strtolower($prg->name . ' ' . $prg->code . ' ' . $prg->section->name . ' ' . $prg->stage_label) }}"
                                                     onmouseenter="this.style.background='#fef2f2'"
@@ -348,8 +351,8 @@
                                         style="background:#fef2f2; color:#9b111e; border:1px solid #fca5a5; font-size:12px;">
                                         <i class="bi bi-check-circle-fill me-1"></i>
                                         <span id="selectedProgramLabel"></span>
-                                        <button type="button" onclick="clearProgramSelection()"
-                                            class="btn-close btn-close ms-2" style="font-size:9px;"></button>
+                                        <button type="button" onclick="clearProgramSelection()" class="btn-close btn-close ms-2"
+                                            style="font-size:9px;"></button>
                                     </span>
                                 </div>
                             </div>
@@ -362,7 +365,7 @@
                                         <div class="small text-muted">
                                             Section: <strong id="mInfoSection">General</strong> &bull;
                                             Type: <span id="mInfoType" class="badge bg-secondary">Individual</span> &bull;
-                                            Max Allowed: <strong id="mInfoMax">1</strong>
+                                            <span id="mInfoLimitText">Max Allowed: <strong id="mInfoMax">1</strong></span>
                                         </div>
                                     </div>
                                     <div class="text-end">
@@ -372,6 +375,15 @@
                                         </span>
                                     </div>
                                 </div>
+                            </div>
+
+                            <!-- Team Selector (shown for Group events with Max Groups > 1) -->
+                            <div id="modalTeamSelectBox" class="mb-3 d-none">
+                                <label class="form-label fw-semibold">Select Team / Group <span
+                                        class="text-danger">*</span></label>
+                                <select name="team_number" id="modalTeamSelect" class="form-select"></select>
+                                <small class="text-muted">This event allows multiple teams per house. Choose which team you are
+                                    adding members to.</small>
                             </div>
 
                             <!-- Step 2: Member Selection -->
@@ -427,17 +439,20 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 // ── Custom searchable program picker ──────────────────────────
-                const searchInput      = document.getElementById('programSearchInput');
-                const dropdown         = document.getElementById('programDropdown');
-                const hiddenInput      = document.getElementById('modalProgramId');
-                const chip             = document.getElementById('selectedProgramChip');
-                const chipLabel        = document.getElementById('selectedProgramLabel');
-                const noResults        = document.getElementById('noResultsMsg');
-                const programInfo      = document.getElementById('modalProgramInfo');
-                const membersLoading   = document.getElementById('modalMembersLoading');
+                const searchInput = document.getElementById('programSearchInput');
+                const dropdown = document.getElementById('programDropdown');
+                const hiddenInput = document.getElementById('modalProgramId');
+                const chip = document.getElementById('selectedProgramChip');
+                const chipLabel = document.getElementById('selectedProgramLabel');
+                const noResults = document.getElementById('noResultsMsg');
+                const programInfo = document.getElementById('modalProgramInfo');
+                const teamSelectBox = document.getElementById('modalTeamSelectBox');
+                const teamSelect = document.getElementById('modalTeamSelect');
+                const membersLoading = document.getElementById('modalMembersLoading');
                 const membersContainer = document.getElementById('modalMembersContainer');
-                const submitBtn        = document.getElementById('modalSubmitBtn');
-                let remainingSlots     = 0;
+                const submitBtn = document.getElementById('modalSubmitBtn');
+                let remainingSlots = 0;
+                let currentData = null;
 
                 // Show dropdown when user focuses the search box
                 searchInput.addEventListener('focus', () => dropdown.style.display = 'block');
@@ -472,12 +487,12 @@
                 });
 
                 function selectProgram(opt) {
-                    const id      = opt.dataset.id;
-                    const name    = opt.dataset.name;
-                    const code    = opt.dataset.code;
+                    const id = opt.dataset.id;
+                    const name = opt.dataset.name;
+                    const code = opt.dataset.code;
                     const section = opt.dataset.section;
-                    const type    = opt.dataset.type;
-                    const max     = opt.dataset.max;
+                    const type = opt.dataset.type;
+                    const max = opt.dataset.max;
 
                     hiddenInput.value = id;
                     chipLabel.textContent = `${name} (${code}) · ${section}`;
@@ -497,9 +512,88 @@
                 });
 
                 // ── Load eligible members ─────────────────────────────────────
+                function renderMembersList(data) {
+                    const isMultiTeam = data.program.type === 'group' && data.program.max_groups > 1;
+                    const maxPerTeam = data.program.type === 'group' ? data.program.max_members : data.program.max_participants;
+                    const selectedTeam = isMultiTeam ? parseInt(teamSelect.value || '1') : 1;
+                    const teamCount = (data.team_counts && data.team_counts[selectedTeam]) ? data.team_counts[selectedTeam] : 0;
+
+                    remainingSlots = Math.max(0, maxPerTeam - teamCount);
+                    document.getElementById('mSlotsBadge').textContent = isMultiTeam
+                        ? `Team #${selectedTeam} Remaining: ${remainingSlots} of ${maxPerTeam}`
+                        : `Remaining Slots: ${remainingSlots} of ${maxPerTeam}`;
+
+                    if (remainingSlots <= 0) {
+                        const msg = isMultiTeam
+                            ? `Team #${selectedTeam} already has the maximum ${maxPerTeam} member(s). Select another team above if available.`
+                            : `Your group has already registered the maximum allowed participants (${maxPerTeam}) for this program.`;
+                        membersContainer.innerHTML = `<div class="alert alert-warning mb-0 small text-center"><i class="bi bi-exclamation-triangle-fill me-1"></i>${msg}</div>`;
+                        submitBtn.disabled = true;
+                        return;
+                    }
+
+                    if (data.members.length === 0) {
+                        membersContainer.innerHTML = `<div class="alert alert-secondary mb-0 small text-center"><i class="bi bi-person-x me-1"></i>No registered members found in your group for section: <strong>${data.program.section_name}</strong>.</div>`;
+                        submitBtn.disabled = true;
+                        return;
+                    }
+
+                    let html = '<div class="list-group list-group-flush">';
+                    data.members.forEach(m => {
+                        const hasChest = m.has_chest_number && m.chest_number;
+                        const disabled = (m.is_registered || !hasChest) ? 'disabled' : '';
+                        let badgeText = '';
+                        if (m.is_registered) {
+                            badgeText = '<span class="badge bg-secondary ms-auto">Already Enrolled</span>';
+                        } else if (!hasChest) {
+                            badgeText = '<span class="badge bg-danger ms-auto"><i class="bi bi-exclamation-triangle-fill me-1"></i>Chest No Required</span>';
+                        }
+                        const chestBadge = hasChest
+                            ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace fw-bold me-1">#${m.chest_number}</span>`
+                            : `<span class="badge bg-warning-subtle text-danger border border-warning-subtle me-1"><i class="bi bi-x-circle me-1"></i>No Chest No</span>`;
+                        const sectionBadge = `<span class="badge bg-light text-dark border ms-2">${m.section_name} &bull; ${m.class_year}</span>`;
+
+                        html += `
+                                            <label class="list-group-item d-flex align-items-center gap-3 py-2 ${(m.is_registered || !hasChest) ? 'bg-light text-muted' : ''}">
+                                                <input class="form-check-input modal-member-checkbox flex-shrink-0" type="checkbox" name="member_ids[]" value="${m.id}" ${disabled}>
+                                                <div class="flex-grow-1">
+                                                    <div class="fw-semibold text-dark">${m.name} ${sectionBadge}</div>
+                                                    <div class="small mt-1 d-flex align-items-center gap-2">
+                                                        ${chestBadge}
+                                                        <span class="text-muted font-monospace"><i class="bi bi-upc-scan me-1"></i>${m.uid || ''}</span>
+                                                    </div>
+                                                </div>
+                                                ${badgeText}
+                                            </label>`;
+                    });
+                    html += '</div>';
+                    membersContainer.innerHTML = html;
+                    updateSubmitState();
+
+                    const checkboxes = membersContainer.querySelectorAll('.modal-member-checkbox:not(:disabled)');
+                    checkboxes.forEach(cb => {
+                        cb.addEventListener('change', function () {
+                            const checkedCount = membersContainer.querySelectorAll('.modal-member-checkbox:checked').length;
+                            if (checkedCount > remainingSlots) {
+                                this.checked = false;
+                                alert(`You can only select up to ${remainingSlots} participant(s) for this ${isMultiTeam ? 'team' : 'program'}.`);
+                            }
+                            updateSubmitState();
+                        });
+                    });
+                }
+
+                teamSelect.addEventListener('change', function () {
+                    if (currentData) {
+                        renderMembersList(currentData);
+                    }
+                });
+
                 function loadEligibleMembers(programId) {
                     if (!programId) {
+                        currentData = null;
                         programInfo.classList.add('d-none');
+                        teamSelectBox.classList.add('d-none');
                         membersContainer.innerHTML = '<div class="text-muted text-center py-4 small"><i class="bi bi-arrow-up-circle display-6 d-block mb-2 text-secondary"></i>Please choose a program above to see eligible group members.</div>';
                         submitBtn.disabled = true;
                         return;
@@ -520,70 +614,41 @@
                                 return;
                             }
 
+                            currentData = data;
                             programInfo.classList.remove('d-none');
                             document.getElementById('mInfoName').textContent = data.program.name + ' (' + data.program.code + ')';
                             document.getElementById('mInfoSection').textContent = data.program.section_name;
                             document.getElementById('mInfoType').textContent = data.program.type.toUpperCase();
-                            document.getElementById('mInfoMax').textContent = data.program.max_participants;
 
-                            remainingSlots = data.remaining_slots;
-                            document.getElementById('mSlotsBadge').textContent = `Remaining Slots: ${remainingSlots} of ${data.program.max_participants}`;
-
-                            if (remainingSlots <= 0) {
-                                membersContainer.innerHTML = `<div class="alert alert-warning mb-0 small text-center"><i class="bi bi-exclamation-triangle-fill me-1"></i>Your group has already registered the maximum allowed participants (${data.program.max_participants}) for this program.</div>`;
-                                submitBtn.disabled = true;
-                                return;
+                            const limitTextEl = document.getElementById('mInfoLimitText');
+                            if (data.program.type === 'group') {
+                                limitTextEl.innerHTML = `Max Groups: <strong>${data.program.max_groups}</strong> &bull; Max Members/Group: <strong>${data.program.max_members}</strong>`;
+                            } else {
+                                limitTextEl.innerHTML = `Max Allowed: <strong>${data.program.max_participants}</strong>`;
                             }
 
-                            if (data.members.length === 0) {
-                                membersContainer.innerHTML = `<div class="alert alert-secondary mb-0 small text-center"><i class="bi bi-person-x me-1"></i>No registered members found in your group for section: <strong>${data.program.section_name}</strong>.</div>`;
-                                submitBtn.disabled = true;
-                                return;
-                            }
-
-                            let html = '<div class="list-group list-group-flush">';
-                            data.members.forEach(m => {
-                                const hasChest = m.has_chest_number && m.chest_number;
-                                const disabled = (m.is_registered || !hasChest) ? 'disabled' : '';
-                                let badgeText = '';
-                                if (m.is_registered) {
-                                    badgeText = '<span class="badge bg-secondary ms-auto">Already Enrolled</span>';
-                                } else if (!hasChest) {
-                                    badgeText = '<span class="badge bg-danger ms-auto"><i class="bi bi-exclamation-triangle-fill me-1"></i>Chest No Required</span>';
-                                }
-                                const chestBadge = hasChest
-                                    ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace fw-bold me-1">#${m.chest_number}</span>`
-                                    : `<span class="badge bg-warning-subtle text-danger border border-warning-subtle me-1"><i class="bi bi-x-circle me-1"></i>No Chest No</span>`;
-                                const sectionBadge = `<span class="badge bg-light text-dark border ms-2">${m.section_name} &bull; ${m.class_year}</span>`;
-
-                                html += `
-                                    <label class="list-group-item d-flex align-items-center gap-3 py-2 ${(m.is_registered || !hasChest) ? 'bg-light text-muted' : ''}">
-                                        <input class="form-check-input modal-member-checkbox flex-shrink-0" type="checkbox" name="member_ids[]" value="${m.id}" ${disabled}>
-                                        <div class="flex-grow-1">
-                                            <div class="fw-semibold text-dark">${m.name} ${sectionBadge}</div>
-                                            <div class="small mt-1 d-flex align-items-center gap-2">
-                                                ${chestBadge}
-                                                <span class="text-muted font-monospace"><i class="bi bi-upc-scan me-1"></i>${m.uid || ''}</span>
-                                            </div>
-                                        </div>
-                                        ${badgeText}
-                                    </label>`;
-                            });
-                            html += '</div>';
-                            membersContainer.innerHTML = html;
-                            updateSubmitState();
-
-                            const checkboxes = membersContainer.querySelectorAll('.modal-member-checkbox:not(:disabled)');
-                            checkboxes.forEach(cb => {
-                                cb.addEventListener('change', function () {
-                                    const checkedCount = membersContainer.querySelectorAll('.modal-member-checkbox:checked').length;
-                                    if (checkedCount > remainingSlots) {
-                                        this.checked = false;
-                                        alert(`You can only select up to ${remainingSlots} participant(s) for this program.`);
+                            if (data.program.type === 'group' && data.program.max_groups > 1) {
+                                teamSelectBox.classList.remove('d-none');
+                                let teamOpts = '';
+                                let firstAvailableTeam = 1;
+                                let foundOpen = false;
+                                for (let t = 1; t <= data.program.max_groups; t++) {
+                                    const cnt = (data.team_counts && data.team_counts[t]) ? data.team_counts[t] : 0;
+                                    const isFull = cnt >= data.program.max_members;
+                                    if (!foundOpen && !isFull) {
+                                        firstAvailableTeam = t;
+                                        foundOpen = true;
                                     }
-                                    updateSubmitState();
-                                });
-                            });
+                                    teamOpts += `<option value="${t}">Team #${t} (${cnt} / ${data.program.max_members} members)${isFull ? ' — FULL' : ''}</option>`;
+                                }
+                                teamSelect.innerHTML = teamOpts;
+                                teamSelect.value = String(firstAvailableTeam);
+                            } else {
+                                teamSelectBox.classList.add('d-none');
+                                teamSelect.innerHTML = '<option value="1">Team #1</option>';
+                            }
+
+                            renderMembersList(data);
                         })
                         .catch(() => {
                             membersLoading.classList.add('d-none');
@@ -605,6 +670,7 @@
                 document.getElementById('programSearchInput').value = '';
                 // Reset members panel
                 document.getElementById('modalProgramInfo').classList.add('d-none');
+                document.getElementById('modalTeamSelectBox').classList.add('d-none');
                 document.getElementById('modalMembersContainer').innerHTML =
                     '<div class="text-muted text-center py-4 small"><i class="bi bi-arrow-up-circle display-6 d-block mb-2 text-secondary"></i>Please choose a program above to see eligible group members.</div>';
                 document.getElementById('modalSubmitBtn').disabled = true;

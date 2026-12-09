@@ -67,16 +67,29 @@
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Program Type <span
                                             class="text-danger">*</span></label>
-                                    <select name="type" class="form-select" required>
+                                    <select name="type" id="programTypeSelect" class="form-select" required>
                                         <option value="individual" {{ old('type', $program->type) === 'individual' ? 'selected' : '' }}>Individual Item</option>
                                         <option value="group" {{ old('type', $program->type) === 'group' ? 'selected' : '' }}>
                                             Group / Team Item</option>
                                     </select>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-6" id="individualCapacityField">
                                     <label class="form-label fw-semibold">Max Participants per Group</label>
                                     <input type="number" name="max_participants" class="form-control"
                                         value="{{ old('max_participants', $program->max_participants) }}" min="1">
+                                    <small class="text-muted">Max individual entries allowed from each house/group.</small>
+                                </div>
+                                <div class="col-md-6 d-none" id="groupMaxGroupsField">
+                                    <label class="form-label fw-semibold">Max Groups (Teams per House) <span class="text-danger">*</span></label>
+                                    <input type="number" name="max_groups" id="maxGroupsInput" class="form-control"
+                                        value="{{ old('max_groups', $program->max_groups ?? 1) }}" min="1">
+                                    <small class="text-muted">How many teams each house/group can register.</small>
+                                </div>
+                                <div class="col-md-6 d-none" id="groupMaxMembersField">
+                                    <label class="form-label fw-semibold">Max Members per Group <span class="text-danger">*</span></label>
+                                    <input type="number" name="max_members" id="maxMembersInput" class="form-control"
+                                        value="{{ old('max_members', $program->max_members ?? $program->max_participants ?? 1) }}" min="1">
+                                    <small class="text-muted" id="groupCapacitySummary">Max members allowed in each team.</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Status <span class="text-danger">*</span></label>
@@ -102,3 +115,38 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const typeSelect = document.getElementById('programTypeSelect');
+        const indivField = document.getElementById('individualCapacityField');
+        const maxGroupsField = document.getElementById('groupMaxGroupsField');
+        const maxMembersField = document.getElementById('groupMaxMembersField');
+        const maxGroupsInput = document.getElementById('maxGroupsInput');
+        const maxMembersInput = document.getElementById('maxMembersInput');
+        const summaryEl = document.getElementById('groupCapacitySummary');
+
+        function toggleCapacityFields() {
+            const isGroup = typeSelect.value === 'group';
+            indivField.classList.toggle('d-none', isGroup);
+            maxGroupsField.classList.toggle('d-none', !isGroup);
+            maxMembersField.classList.toggle('d-none', !isGroup);
+            maxGroupsInput.required = isGroup;
+            maxMembersInput.required = isGroup;
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const g = Math.max(1, parseInt(maxGroupsInput.value) || 1);
+            const m = Math.max(1, parseInt(maxMembersInput.value) || 1);
+            summaryEl.textContent = `Total max ${g * m} member(s) per house (${g} team(s) × ${m} member(s)).`;
+        }
+
+        typeSelect.addEventListener('change', toggleCapacityFields);
+        maxGroupsInput.addEventListener('input', updateSummary);
+        maxMembersInput.addEventListener('input', updateSummary);
+        toggleCapacityFields();
+    });
+</script>
+@endpush

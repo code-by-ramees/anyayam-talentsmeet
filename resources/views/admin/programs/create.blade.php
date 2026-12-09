@@ -59,7 +59,7 @@
                                     </select>
                                     <small class="text-muted">Determines how many marks winners receive.</small>
                                 </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-6">
                                         <label class="form-label fw-semibold">Stage Type <span
                                                 class="text-danger">*</span></label>
                                         <select name="stage_type" class="form-select" required>
@@ -67,22 +67,39 @@
                                             <option value="non_stage" {{ old('stage_type') === 'non_stage' ? 'selected' : '' }}>Non-Stage Program</option>
                                         </select>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-6">
                                         <label class="form-label fw-semibold">Program Type <span
                                                 class="text-danger">*</span></label>
-                                        <select name="type" class="form-select" required>
-                                            <option value="individual" {{ old('type') === 'individual' ? 'selected' : '' }}>
+                                        <select name="type" id="programTypeSelect" class="form-select" required>
+                                            <option value="individual" {{ old('type', 'individual') === 'individual' ? 'selected' : '' }}>
                                                 Individual Item</option>
                                             <option value="group" {{ old('type') === 'group' ? 'selected' : '' }}>Group / Team
                                                 Item</option>
                                         </select>
                                     </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label fw-semibold">Max Participants per Group</label>
-                                            <input type="number" name="max_participants" class="form-control"
-                                                value="{{ old('max_participants', 1) }}" min="1">
-                                        </div>
+
+                                    <!-- Individual Capacity -->
+                                    <div class="col-md-6" id="individualCapacityField">
+                                        <label class="form-label fw-semibold">Max Participants per Group</label>
+                                        <input type="number" name="max_participants" class="form-control"
+                                            value="{{ old('max_participants', 1) }}" min="1">
+                                        <small class="text-muted">Max individual entries allowed from each house/group.</small>
                                     </div>
+
+                                    <!-- Group Event Capacity (Max Groups & Max Members) -->
+                                    <div class="col-md-6 d-none" id="groupMaxGroupsField">
+                                        <label class="form-label fw-semibold">Max Groups (Teams per House) <span class="text-danger">*</span></label>
+                                        <input type="number" name="max_groups" id="maxGroupsInput" class="form-control"
+                                            value="{{ old('max_groups', 1) }}" min="1">
+                                        <small class="text-muted">How many teams each house/group can register.</small>
+                                    </div>
+                                    <div class="col-md-6 d-none" id="groupMaxMembersField">
+                                        <label class="form-label fw-semibold">Max Members per Group <span class="text-danger">*</span></label>
+                                        <input type="number" name="max_members" id="maxMembersInput" class="form-control"
+                                            value="{{ old('max_members', 1) }}" min="1">
+                                        <small class="text-muted" id="groupCapacitySummary">Max members allowed in each team.</small>
+                                    </div>
+                                </div>
 
                                     <div class="d-flex justify-content-end gap-2 pt-3 border-top">
                                         <a href="{{ route('admin.programs.index') }}" class="btn btn-light px-4">Cancel</a>
@@ -98,3 +115,38 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const typeSelect = document.getElementById('programTypeSelect');
+        const indivField = document.getElementById('individualCapacityField');
+        const maxGroupsField = document.getElementById('groupMaxGroupsField');
+        const maxMembersField = document.getElementById('groupMaxMembersField');
+        const maxGroupsInput = document.getElementById('maxGroupsInput');
+        const maxMembersInput = document.getElementById('maxMembersInput');
+        const summaryEl = document.getElementById('groupCapacitySummary');
+
+        function toggleCapacityFields() {
+            const isGroup = typeSelect.value === 'group';
+            indivField.classList.toggle('d-none', isGroup);
+            maxGroupsField.classList.toggle('d-none', !isGroup);
+            maxMembersField.classList.toggle('d-none', !isGroup);
+            maxGroupsInput.required = isGroup;
+            maxMembersInput.required = isGroup;
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const g = Math.max(1, parseInt(maxGroupsInput.value) || 1);
+            const m = Math.max(1, parseInt(maxMembersInput.value) || 1);
+            summaryEl.textContent = `Total max ${g * m} member(s) per house (${g} team(s) × ${m} member(s)).`;
+        }
+
+        typeSelect.addEventListener('change', toggleCapacityFields);
+        maxGroupsInput.addEventListener('input', updateSummary);
+        maxMembersInput.addEventListener('input', updateSummary);
+        toggleCapacityFields();
+    });
+</script>
+@endpush
