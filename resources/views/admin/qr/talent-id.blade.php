@@ -197,6 +197,13 @@
             color: #1e293b;
             font-weight: 600;
         }
+        .talent-event-dot {
+            font-weight: 900;
+            font-size: 1.25em;
+            color: #0f172a;
+            margin: 0 5px;
+            line-height: 1;
+        }
 
         /* Bottom-right QR Box */
         .talent-qr-wrap {
@@ -488,7 +495,7 @@
                                 <div class="talent-events-label">{{ $eventLabel }}</div>
                                 @if($stageEvents->isNotEmpty())
                                     <div class="talent-events-list">
-                                        {{ $stageEvents->implode(', ') }}
+                                        @foreach($stageEvents as $ev)@if(!$loop->first)<span class="talent-event-dot">&bull;</span>@endif<span>{{ $ev }}</span>@endforeach
                                     </div>
                                 @endif
                             </div>

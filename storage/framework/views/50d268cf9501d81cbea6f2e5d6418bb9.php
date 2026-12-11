@@ -197,6 +197,13 @@
             color: #1e293b;
             font-weight: 600;
         }
+        .talent-event-dot {
+            font-weight: 900;
+            font-size: 1.25em;
+            color: #0f172a;
+            margin: 0 5px;
+            line-height: 1;
+        }
 
         /* Bottom-right QR Box */
         .talent-qr-wrap {
@@ -490,8 +497,7 @@
                                 <div class="talent-events-label"><?php echo e($eventLabel); ?></div>
                                 <?php if($stageEvents->isNotEmpty()): ?>
                                     <div class="talent-events-list">
-                                        <?php echo e($stageEvents->implode(', ')); ?>
-
+                                        <?php $__currentLoopData = $stageEvents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ev): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(!$loop->first): ?><span class="talent-event-dot">&bull;</span><?php endif; ?><span><?php echo e($ev); ?></span><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                                     </div>
                                 <?php endif; ?>
                             </div>
