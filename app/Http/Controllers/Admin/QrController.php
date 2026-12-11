@@ -19,7 +19,6 @@ class QrController extends Controller
         $sections = Section::where('status', true)->orderBy('name')->get();
 
         $members = $this->buildFilteredQuery($request)
-            ->orderByRaw('CASE WHEN qr_code IS NULL THEN 0 ELSE 1 END ASC')
             ->latest()
             ->paginate(24)
             ->withQueryString();
@@ -138,18 +137,10 @@ class QrController extends Controller
 
         if ($memberId) {
             $member = Member::with(['group', 'section', 'registrations.program'])->findOrFail($memberId);
-            if (!$member->hasQr()) {
-                $member->update([
-                    'qr_code' => Member::generateUniqueQrCode($member->id),
-                    'qr_generated_at' => now(),
-                ]);
-                $member->refresh();
-            }
             $members = collect([$member]);
         } else {
             $query = $this->buildFilteredQuery($request)
-                ->with(['registrations.program'])
-                ->whereNotNull('qr_code');
+                ->with(['registrations.program']);
 
             if ($onlyRegistered) {
                 $query->whereHas('registrations.program', fn ($q) => $q->where('stage_type', $stageType));

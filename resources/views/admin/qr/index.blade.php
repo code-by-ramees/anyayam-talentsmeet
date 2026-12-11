@@ -224,19 +224,19 @@
                                 </td>
                                 <td class="text-end pe-4">
                                     <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                        <a href="{{ route('admin.qr.talent-id', ['member_id' => $m->id, 'stage_type' => 'stage']) }}"
+                                            target="_blank"
+                                            class="btn btn-sm btn-outline-primary rounded-pill px-2"
+                                            title="Download Stage Talent ID">
+                                            <i class="bi bi-mic me-1"></i>Stage ID
+                                        </a>
+                                        <a href="{{ route('admin.qr.talent-id', ['member_id' => $m->id, 'stage_type' => 'non_stage']) }}"
+                                            target="_blank"
+                                            class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2"
+                                            title="Download Off-Stage Talent ID">
+                                            <i class="bi bi-pencil-square me-1"></i>Off-Stage ID
+                                        </a>
                                         @if($m->hasQr())
-                                            <a href="{{ route('admin.qr.talent-id', ['member_id' => $m->id, 'stage_type' => 'stage']) }}"
-                                                target="_blank"
-                                                class="btn btn-sm btn-outline-primary rounded-pill px-2"
-                                                title="Download Stage Talent ID">
-                                                <i class="bi bi-mic me-1"></i>Stage ID
-                                            </a>
-                                            <a href="{{ route('admin.qr.talent-id', ['member_id' => $m->id, 'stage_type' => 'non_stage']) }}"
-                                                target="_blank"
-                                                class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2"
-                                                title="Download Off-Stage Talent ID">
-                                                <i class="bi bi-pencil-square me-1"></i>Off-Stage ID
-                                            </a>
                                             <button type="button"
                                                 class="btn btn-sm btn-outline-dark rounded-pill px-3"
                                                 onclick="openQrPreviewModal(@js($m->id), @js($m->name), @js($m->group->name ?? ''), @js($m->chest_number ?? ''), @js($m->section->name ?? ''), @js($m->qr_code), @js($m->qr_payload))">
