@@ -220,6 +220,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link nav-link-admin <?php echo e(request()->routeIs('admin.qr.*') ? 'active' : ''); ?>"
+                            href="<?php echo e(route('admin.qr.index')); ?>">
+                            <i class="bi bi-qr-code-scan me-1"></i> QR Codes
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link nav-link-admin <?php echo e(request()->routeIs('admin.categories.*') ? 'active' : ''); ?>"
                             href="<?php echo e(route('admin.categories.index')); ?>">
                             <i class="bi bi-tags me-1"></i> Categories

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\ProgramController;
+use App\Http\Controllers\Admin\QrController;
 use App\Http\Controllers\Admin\RankingController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ResultController;
@@ -26,6 +27,7 @@ Route::get('/', [PublicController::class, 'index'])->name('public.index');
 Route::get('/results', [PublicController::class, 'results'])->name('public.results');
 Route::get('/rankings', [PublicController::class, 'rankings'])->name('public.rankings');
 Route::get('/programs', [PublicController::class, 'programs'])->name('public.programs');
+Route::get('/qr/{code}', [PublicController::class, 'qrVerify'])->name('public.qr.verify');
 
 /*
 |--------------------------------------------------------------------------
@@ -65,6 +67,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/members/{member}', [MemberController::class, 'update'])->name('members.update');
         Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
         Route::get('/members/export/csv', [MemberController::class, 'export'])->name('members.export');
+
+        // Student QR Codes
+        Route::get('/qr-codes', [QrController::class, 'index'])->name('qr.index');
+        Route::get('/qr-codes/print', [QrController::class, 'printCards'])->name('qr.print');
+        Route::get('/qr-codes/talent-id', [QrController::class, 'talentId'])->name('qr.talent-id');
+        Route::post('/qr-codes/generate-bulk', [QrController::class, 'generateBulk'])->name('qr.generate-bulk');
+        Route::post('/qr-codes/{member}/generate', [QrController::class, 'generate'])->name('qr.generate');
+        Route::delete('/qr-codes/{member}', [QrController::class, 'destroy'])->name('qr.destroy');
 
         // Categories & Position Marks
         Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');

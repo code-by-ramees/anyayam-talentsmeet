@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Group;
+use App\Models\Member;
 use App\Models\Program;
 use App\Models\Result;
 use App\Models\Section;
@@ -218,5 +219,23 @@ class PublicController extends Controller
             $item['rank'] = $index + 1;
             return $item;
         });
+    }
+
+    /**
+     * Public Student QR Pass / Verification Lookup
+     */
+    public function qrVerify(string $code)
+    {
+        $festName = Setting::get('fest_name', "Masa Talents' Meet 26");
+        $collegeName = Setting::get('college_name', "Shamsul Ulama Islamic & Arts College (SNEC)");
+
+        $member = Member::with([
+            'group',
+            'section',
+            'registrations.program.section',
+            'results' => fn ($q) => $q->where('is_published', true)->with('program'),
+        ])->where('qr_code', $code)->firstOrFail();
+
+        return view('public.qr-pass', compact('member', 'festName', 'collegeName'));
     }
 }

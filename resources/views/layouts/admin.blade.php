@@ -220,6 +220,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link nav-link-admin {{ request()->routeIs('admin.qr.*') ? 'active' : '' }}"
+                            href="{{ route('admin.qr.index') }}">
+                            <i class="bi bi-qr-code-scan me-1"></i> QR Codes
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link nav-link-admin {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
                             href="{{ route('admin.categories.index') }}">
                             <i class="bi bi-tags me-1"></i> Categories
