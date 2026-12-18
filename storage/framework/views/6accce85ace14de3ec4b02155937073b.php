@@ -22,17 +22,20 @@
                                 style="font-size: clamp(0.95rem, 3vw, 1.25rem);"><?php echo e($festName); ?></span>
                         </div>
 
-                        <!-- PRIMARY HEADING: Malayalam Anyayam -->
-                        <h1 class="mb-2 lh-1 hero-anyayam"
-                            style="font-family: 'Baloo Chettan 2', 'Manjari', sans-serif; font-size: clamp(3rem, 12vw, 6.5rem); font-weight: 800; color: #ef4444; text-shadow: 3px 3px 0px rgba(0,0,0,0.6), 0 0 40px rgba(239,68,68,0.3);">
-                            അന്യായം
-                        </h1>
+                        <!-- PRIMARY HEADING: Quote + Custom Stylized Malayalam Wordmark ("അന്യായം") -->
+                        <h1 class="visually-hidden">അന്യായം — <?php echo e($tagline ?? '“കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ”'); ?></h1>
+                        <div class="mb-3 mb-lg-4 d-flex justify-content-center justify-content-lg-start">
+                            <div class="d-inline-block text-center" style="max-width: min(100%, 490px);">
+                                <div class="font-malayalam fw-semibold mb-1"
+                                    style="color: #fda4af; font-size: clamp(0.82rem, 2.3vw, 1.06rem); letter-spacing: 0.3px; text-shadow: 0 2px 6px rgba(0,0,0,0.5);">
+                                    <?php echo e($tagline ?? '“കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ”'); ?>
 
-                        <!-- UNDER FEST NAME: Malayalam Tagline from Poster -->
-                        <div class="font-malayalam fw-bold mb-3 mb-lg-4"
-                            style="color: #ff6b7a; letter-spacing: 0.5px; font-size: clamp(0.85rem, 2.5vw, 1.05rem);">
-                            <?php echo e($tagline ?? '"കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ"'); ?>
-
+                                </div>
+                                <img src="<?php echo e(asset('images/anyayam-wordmark.png')); ?>?v=2"
+                                    alt="അന്യായം"
+                                    class="img-fluid hero-anyayam-img"
+                                    style="width: 100%; height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.65));">
+                            </div>
                         </div>
 
                         <p class="text-white-50 mb-4 d-none d-md-block"
