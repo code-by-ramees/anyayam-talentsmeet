@@ -18,12 +18,6 @@
             <div class="row align-items-center gy-3 gy-lg-5">
                 <!-- Left Column: Fest Branding, Title & Quote -->
                     <div class="col-lg-7 text-center text-lg-start animate-slide-up order-2 order-lg-1">
-                        <!-- TOP: English Fest Name -->
-                        <div class="d-flex align-items-center justify-content-center justify-content-lg-start flex-wrap gap-2 mb-2">
-                            <span class="text-white-50 fw-semibold"
-                                style="font-size: clamp(0.95rem, 3vw, 1.25rem);">{{ $festName }}</span>
-                        </div>
-
                         <!-- PRIMARY HEADING: Quote + Custom Stylized Malayalam Wordmark ("അന്യായം") -->
                         <h1 class="visually-hidden">അന്യായം — {{ $tagline ?? '“കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ”' }}</h1>
                         <div class="mb-3 mb-lg-4 d-flex justify-content-center justify-content-lg-start">
@@ -72,11 +66,14 @@
                                     z-index: 0;">
                                 </div>
 
-                                <!-- Floating Clenched Fist Artwork -->
+                                <!-- Floating Clenched Fist Artwork inside White Circle -->
                                 <div class="animate-float position-relative" style="z-index: 1;">
+                                    <div class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center mx-auto"
+                                        style="width: clamp(150px, 38vw, 224px); height: clamp(150px, 38vw, 224px); padding: 18px; border: 4px solid rgba(255,255,255,0.22); box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 32px rgba(155,17,30,0.35);">
                                         <img src="{{ asset('images/logo.png') }}" alt="Masa Talents '26 Logo"
-                                        class="img-fluid hero-logo-img"
-                                        style="max-height: 220px; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.7));">
+                                            class="img-fluid hero-logo-img"
+                                            style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                    </div>
                                 </div>
 
                                 <!-- MASA Banner Strip -->
