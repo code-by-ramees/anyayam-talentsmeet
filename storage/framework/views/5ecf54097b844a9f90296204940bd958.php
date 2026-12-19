@@ -390,20 +390,22 @@
 
         @media (max-width: 575.98px) {
 
-            /* Hero heading */
+            /* Hero heading & wordmark */
             .hero-anyayam {
                 font-size: clamp(2.8rem, 15vw, 4rem) !important;
             }
 
-            /* Buttons full-width on xs */
-            .hero-cta-wrap .btn {
-                width: 100%;
-                justify-content: center;
+            /* Compact side-by-side CTA buttons on mobile */
+            .hero-cta-wrap {
+                gap: 0.5rem !important;
             }
 
-            .hero-cta-wrap {
-                flex-direction: column !important;
-                align-items: stretch !important;
+            .hero-cta-wrap .btn {
+                font-size: 0.88rem !important;
+                padding: 0.55rem 1.05rem !important;
+                flex: 1 1 auto;
+                max-width: 210px;
+                justify-content: center;
             }
 
             /* Result cards full-width */

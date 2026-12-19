@@ -2,132 +2,131 @@
 
 <?php $__env->startSection('content'); ?>
     <!-- Hero Section with Poster Art & Theme -->
-    <section class="py-4 py-lg-5 text-white position-relative overflow-hidden"
+    <section class="py-3 py-md-4 py-lg-5 text-white position-relative overflow-hidden"
         style="background: var(--fest-hero-gradient); border-bottom: 3px solid var(--fest-crimson);">
         <!-- Background Glow Blobs -->
         <div
-            style="position: absolute; top: -120px; left: -100px; width: 450px; height: 450px; background: radial-gradient(circle, rgba(155,17,30,0.35) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;">
+            style="position: absolute; top: -120px; left: -100px; width: min(75vw, 450px); height: min(75vw, 450px); background: radial-gradient(circle, rgba(155,17,30,0.35) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;">
         </div>
         <div
-            style="position: absolute; bottom: -80px; right: 10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(92,6,23,0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;">
+            style="position: absolute; bottom: -80px; right: 10%; width: min(70vw, 400px); height: min(70vw, 400px); background: radial-gradient(circle, rgba(92,6,23,0.4) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none;">
         </div>
 
-        <div class="container py-lg-4 position-relative" style="z-index: 2;">
-            <div class="row align-items-center gy-3 gy-lg-5">
+        <div class="container py-1 py-md-2 py-lg-4 position-relative" style="z-index: 2;">
+            <div class="row align-items-center gy-3 gy-md-4 gy-lg-5">
                 <!-- Left Column: Fest Branding, Title & Quote -->
-                    <div class="col-lg-7 text-center text-lg-start animate-slide-up order-2 order-lg-1">
-                        <!-- PRIMARY HEADING: Quote + Custom Stylized Malayalam Wordmark ("അന്യായം") -->
-                        <h1 class="visually-hidden">അന്യായം — <?php echo e($tagline ?? '“കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ”'); ?></h1>
-                        <div class="mb-3 mb-lg-4 d-flex justify-content-center justify-content-lg-start">
-                            <div class="d-inline-block text-center" style="max-width: min(100%, 490px);">
-                                <div class="font-malayalam fw-semibold mb-1"
-                                    style="color: #fda4af; font-size: clamp(0.82rem, 2.3vw, 1.06rem); letter-spacing: 0.3px; text-shadow: 0 2px 6px rgba(0,0,0,0.5);">
-                                    <?php echo e($tagline ?? '“കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ”'); ?>
+                <div class="col-lg-7 text-center text-lg-start animate-slide-up order-2 order-lg-1">
+                    <!-- PRIMARY HEADING: Quote + Custom Stylized Malayalam Wordmark ("അന്യായം") -->
+                    <h1 class="visually-hidden">അന്യായം — <?php echo e($tagline ?? '“കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ”'); ?></h1>
+                    <div class="mb-3 mb-lg-4 d-flex justify-content-center justify-content-lg-start">
+                        <div class="w-100 text-center" style="max-width: clamp(260px, 88vw, 490px);">
+                            <div class="font-malayalam fw-semibold mb-1"
+                                style="color: #fda4af; font-size: clamp(0.76rem, 2.3vw, 1.06rem); letter-spacing: 0.2px; text-shadow: 0 2px 6px rgba(0,0,0,0.5);">
+                                <?php echo e($tagline ?? '“കല കലഹിക്കട്ടെ; സത്യം സംസാരിക്കട്ടെ”'); ?>
 
-                                </div>
-                                <img src="<?php echo e(asset('images/anyayam-wordmark.png')); ?>?v=2"
-                                    alt="അന്യായം"
-                                    class="img-fluid hero-anyayam-img"
-                                    style="width: 100%; height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.65));">
                             </div>
-                        </div>
-
-                        <p class="text-white-50 mb-4 d-none d-md-block"
-                            style="max-width: 600px; font-size: clamp(0.9rem, 2vw, 1.1rem);">
-                            Official festival scoreboards & live competition results across <strong>Bakalooriyya</strong>,
-                            <strong>Sanaviyya Ulya</strong>, and <strong>General</strong> sections. Organized by
-                            <strong>Manbaul
-                                Afnan Students' Association (MASA)</strong>.
-                        </p>
-
-                        <!-- Action CTA Buttons -->
-                        <div
-                            class="hero-cta-wrap d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-2 gap-sm-3">
-                            <a href="#leaderboard" class="btn btn-fest-primary btn-lg px-4 shadow-lg">
-                                <i class="bi bi-trophy-fill me-2 text-warning"></i> Live Leaderboard
-                            </a>
-                            <a href="<?php echo e(route('public.results')); ?>" class="btn btn-outline-light rounded-pill px-4"
-                                style="font-size: 1rem; padding-top: 0.65rem; padding-bottom: 0.65rem;">
-                                <i class="bi bi-award me-1"></i> Results
-                            </a>
+                            <img src="<?php echo e(asset('images/anyayam-wordmark.png')); ?>?v=2"
+                                alt="അന്യായം"
+                                class="img-fluid hero-anyayam-img"
+                                style="width: 100%; height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.65));">
                         </div>
                     </div>
 
-                        <!-- Right Column: Clenched Fist Poster Visual & Stats (Top on mobile) -->
-                        <div class="col-lg-5 text-center animate-slide-up order-1 order-lg-2"
-                            style="animation-delay: 0.2s;">
-                            <div class="position-relative d-inline-block">
-                                <!-- Glow Behind Fist -->
-                                <div
-                                    style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width:
-                                    240px; height: 240px; background: radial-gradient(circle, rgba(168,17,30,0.55) 0%,
-                                    rgba(92,6,23,0.2) 50%, rgba(0,0,0,0) 75%); border-radius: 50%; filter: blur(20px);
-                                    z-index: 0;">
-                                </div>
+                    <p class="text-white-50 mb-3 mb-lg-4 mx-auto mx-lg-0 d-none d-sm-block"
+                        style="max-width: 580px; font-size: clamp(0.88rem, 1.8vw, 1.08rem);">
+                        Official festival scoreboards &amp; live competition results across <strong>Bakalooriyya</strong>,
+                        <strong>Sanaviyya Ulya</strong>, and <strong>General</strong> sections. Organized by
+                        <strong>Manbaul Afnan Students' Association (MASA)</strong>.
+                    </p>
 
-                                <!-- Floating Clenched Fist Artwork inside White Circle -->
-                                <div class="animate-float position-relative" style="z-index: 1;">
-                                    <div class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center mx-auto"
-                                        style="width: clamp(150px, 38vw, 224px); height: clamp(150px, 38vw, 224px); padding: 18px; border: 4px solid rgba(255,255,255,0.22); box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 32px rgba(155,17,30,0.35);">
-                                        <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Masa Talents '26 Logo"
-                                            class="img-fluid hero-logo-img"
-                                            style="max-height: 100%; max-width: 100%; object-fit: contain;">
-                                    </div>
-                                </div>
+                    <!-- Action CTA Buttons -->
+                    <div
+                        class="hero-cta-wrap d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-2 gap-sm-3">
+                        <a href="#leaderboard" class="btn btn-fest-primary btn-lg px-4 shadow-lg d-inline-flex align-items-center">
+                            <i class="bi bi-trophy-fill me-2 text-warning"></i> Live Leaderboard
+                        </a>
+                        <a href="<?php echo e(route('public.results')); ?>" class="btn btn-outline-light rounded-pill px-4 d-inline-flex align-items-center"
+                            style="font-size: 1rem; padding-top: 0.65rem; padding-bottom: 0.65rem;">
+                            <i class="bi bi-award me-1"></i> Results
+                        </a>
+                    </div>
+                </div>
 
-                                <!-- MASA Banner Strip -->
-                                <div class="bg-black bg-opacity-75 border border-danger border-opacity-25 rounded-4 p-2 px-3 mt-2 shadow-sm d-inline-block position-relative"
-                                    style="z-index: 2;">
-                                    <small class="text-white-50 fs-xs text-uppercase fw-bold d-block"
-                                        style="letter-spacing: 1px; font-size: 0.65rem;">
-                                        MANBAUL AFNAN STUDENTS' ASSOCIATION (MASA)
-                                    </small>
+                <!-- Right Column: Clenched Fist Poster Visual & Stats (Top on mobile) -->
+                <div class="col-lg-5 text-center animate-slide-up order-1 order-lg-2"
+                    style="animation-delay: 0.2s;">
+                    <div class="position-relative d-inline-block mw-100">
+                        <!-- Glow Behind Fist -->
+                        <div
+                            style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width:
+                            min(55vw, 240px); height: min(55vw, 240px); background: radial-gradient(circle, rgba(168,17,30,0.55) 0%,
+                            rgba(92,6,23,0.2) 50%, rgba(0,0,0,0) 75%); border-radius: 50%; filter: blur(20px);
+                            z-index: 0;">
+                        </div>
+
+                        <!-- Floating Clenched Fist Artwork inside White Circle -->
+                        <div class="animate-float position-relative" style="z-index: 1;">
+                            <div class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center mx-auto"
+                                style="width: clamp(118px, 32vw, 220px); height: clamp(118px, 32vw, 220px); padding: clamp(12px, 3vw, 20px); border: 4px solid rgba(255,255,255,0.22); box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 0 32px rgba(155,17,30,0.35);">
+                                <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Masa Talents '26 Logo"
+                                    class="img-fluid hero-logo-img"
+                                    style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                            </div>
+                        </div>
+
+                        <!-- MASA Banner Strip -->
+                        <div class="bg-black bg-opacity-75 border border-danger border-opacity-25 rounded-4 py-1 py-sm-2 px-2 px-sm-3 mt-2 shadow-sm d-inline-block position-relative mw-100"
+                            style="z-index: 2;">
+                            <small class="text-white-50 text-uppercase fw-bold d-block"
+                                style="letter-spacing: clamp(0.3px, 0.15vw, 1px); font-size: clamp(0.54rem, 1.8vw, 0.68rem);">
+                                MANBAUL AFNAN STUDENTS' ASSOCIATION (MASA)
+                            </small>
+                        </div>
+                    </div>
+
+                    <?php
+                        $heroStats = [
+                            ['label' => 'Groups', 'value' => $totalGroups, 'color' => '#ffffff'],
+                            ['label' => 'Events', 'value' => $totalPrograms, 'color' => '#ff6b7a'],
+                            ['label' => 'Done', 'value' => $completedPrograms, 'color' => '#198754'],
+                            ['label' => 'Sections', 'value' => $sections->count(), 'color' => '#ffc107'],
+                        ];
+                    ?>
+
+                    <!-- Stats Grid Row (Desktop) -->
+                    <div class="row g-2 mt-2 pt-1 d-none d-lg-flex">
+                        <?php $__currentLoopData = $heroStats; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $stat): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <div class="col-3">
+                                <div class="p-2 rounded-3 text-center"
+                                    style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+                                    <span class="d-block text-white-50 text-uppercase"
+                                        style="font-size: 0.6rem;"><?php echo e($stat['label']); ?></span>
+                                    <span class="fs-5 fw-bold"
+                                        style="color: <?php echo e($stat['color']); ?>;"><?php echo e($stat['value']); ?></span>
                                 </div>
                             </div>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+                </div>
 
-                                        <?php
-                                            $heroStats = [
-                                                ['label' => 'Groups', 'value' => $totalGroups, 'color' => '#ffffff'],
-                                                ['label' => 'Events', 'value' => $totalPrograms, 'color' => '#ff6b7a'],
-                                                ['label' => 'Done', 'value' => $completedPrograms, 'color' => '#198754'],
-                                                ['label' => 'Sections', 'value' => $sections->count(), 'color' => '#ffc107'],
-                                            ];
-                                        ?>
-
-                                        <!-- Stats Grid Row (Desktop) -->
-                                        <div class="row g-2 mt-2 pt-1 d-none d-lg-flex">
-                                            <?php $__currentLoopData = $heroStats; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $stat): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                                    <div class="col-3">
-                                                        <div class="p-2 rounded-3 text-center"
-                                                            style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
-                                                            <span class="d-block text-white-50 text-uppercase"
-                                                                style="font-size: 0.6rem;"><?php echo e($stat['label']); ?></span>
-                                                            <span class="fs-5 fw-bold"
-                                                                style="color: <?php echo e($stat['color']); ?>;"><?php echo e($stat['value']); ?></span>
-                                                        </div>
-                                                    </div>
-                                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                            </div>
-                                        </div>
-
-                                        <!-- Stats Grid Row (Mobile bottom) -->
-                                        <div class="col-12 d-lg-none order-3">
-                                            <div class="row g-2 mt-1">
-                                                <?php $__currentLoopData = $heroStats; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $stat): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                                        <div class="col-3">
-                                                            <div class="p-2 rounded-3 text-center"
-                                                                style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
-                                                                <span class="d-block text-white-50 text-uppercase"
-                                                                    style="font-size: 0.6rem;"><?php echo e($stat['label']); ?></span>
-                                                                <span class="fs-5 fw-bold"
-                                                                    style="color: <?php echo e($stat['color']); ?>;"><?php echo e($stat['value']); ?></span>
-                                                            </div>
-                                                        </div>
-                                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                        </div>
-                                    </div>
+                <!-- Stats Grid Row (Mobile & Tablet bottom) -->
+                <div class="col-12 d-lg-none order-3">
+                    <div class="row g-2 mt-0 mt-sm-1 mx-auto" style="max-width: 520px;">
+                        <?php $__currentLoopData = $heroStats; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $stat): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <div class="col-3">
+                                <div class="py-2 px-1 px-sm-2 rounded-3 text-center"
+                                    style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);">
+                                    <span class="d-block text-white-50 text-uppercase text-truncate"
+                                        style="font-size: clamp(0.52rem, 1.8vw, 0.65rem);"><?php echo e($stat['label']); ?></span>
+                                    <span class="fw-bold d-block lh-sm"
+                                        style="color: <?php echo e($stat['color']); ?>; font-size: clamp(1rem, 3.6vw, 1.35rem);"><?php echo e($stat['value']); ?></span>
                                 </div>
                             </div>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- Podium & Leaderboard Section -->
