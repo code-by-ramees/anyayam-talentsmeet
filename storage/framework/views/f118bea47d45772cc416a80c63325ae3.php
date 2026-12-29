@@ -1,5 +1,10 @@
 <?php $__env->startSection('title', 'Enter Competition Result'); ?>
 
+<?php
+    /** @var \App\Models\Program|null $selectedProgram */
+    $selectedProgram = $selectedProgram ?? null;
+?>
+
 <?php $__env->startSection('content'); ?>
     <div class="container-fluid px-lg-4">
         <div class="mb-4">
@@ -26,7 +31,7 @@
                                     <select id="sectionFilter" class="form-select">
                                         <option value="">All Sections (Show All Programs)</option>
                                         <?php $__currentLoopData = $sections; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sec): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                            <option value="<?php echo e($sec->id); ?>" <?php echo e((isset($selectedProgram) && $selectedProgram->section_id == $sec->id) ? 'selected' : ''); ?>>
+                                            <option value="<?php echo e($sec->id); ?>" <?php echo e(($selectedProgram && $selectedProgram->section_id == $sec->id) ? 'selected' : ''); ?>>
                                                 <?php echo e($sec->name); ?> (<?php echo e($sec->code); ?>)
                                             </option>
                                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -48,7 +53,7 @@
                                                 data-m-first="<?php echo e($prog->category->first_marks ?? 0); ?>"
                                                 data-m-second="<?php echo e($prog->category->second_marks ?? 0); ?>"
                                                 data-m-third="<?php echo e($prog->category->third_marks ?? 0); ?>"
-                                                <?php echo e((old('program_id') == $prog->id || (isset($selectedProgram) && $selectedProgram->id == $prog->id)) ? 'selected' : ''); ?>>
+                                                <?php echo e((old('program_id') == $prog->id || ($selectedProgram && $selectedProgram->id == $prog->id)) ? 'selected' : ''); ?>>
                                                 <?php echo e($prog->name); ?> (<?php echo e($prog->code); ?>) &bull; <?php echo e($prog->section->name ?? ''); ?> [<?php echo e($prog->category->name ?? ''); ?>]
                                             </option>
                                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -158,13 +163,14 @@
                         <li class="mb-2"><strong>Auto-Detected Group:</strong> Each participant's group/house is automatically linked when you select them.</li>
                         <li class="mb-2"><strong>Tied / Joint Winners:</strong> Click the <strong><i class="bi bi-plus-circle"></i> Add Participant</strong> button on 1st, 2nd, or 3rd to record multiple winners for the same position.</li>
                         <li class="mb-2"><strong>Automatic Mark Calculation:</strong> Marks are auto-filled from Category rules and can be adjusted if needed.</li>
+                        <li class="mb-2"><strong>Auto Result QR Code:</strong> Saving results automatically generates a scannable Result QR code for the event that you can download from the Results dashboard.</li>
                         <li class="mb-2"><strong>Draft Security:</strong> Draft results do not affect group scores until published.</li>
                     </ul>
 
-                    <div id="existingResultsWrapper" class="<?php echo e((isset($selectedProgram) && $selectedProgram->results->isNotEmpty()) ? '' : 'd-none'); ?>">
+                    <div id="existingResultsWrapper" class="<?php echo e(($selectedProgram && $selectedProgram->results->isNotEmpty()) ? '' : 'd-none'); ?>">
                         <h6 class="fw-bold mb-2">Existing Results for this Program</h6>
                         <div class="list-group list-group-flush bg-white rounded-3 border" id="existingResultsList">
-                            <?php if(isset($selectedProgram) && $selectedProgram->results->isNotEmpty()): ?>
+                            <?php if($selectedProgram && $selectedProgram->results->isNotEmpty()): ?>
                                 <?php $__currentLoopData = $selectedProgram->results; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3 small">
                                         <div>

@@ -20,36 +20,81 @@ class ResultController extends Controller
         $sections = Section::where('status', true)->get();
         $groups = Group::where('status', 'active')->get();
 
-        $query = Result::with(['program.category', 'program.section', 'group']);
+        $resultFilter = function ($rq) use ($request) {
+            if ($request->filled('group_id')) {
+                $rq->where('group_id', $request->group_id);
+            }
+            if ($request->filled('status')) {
+                $rq->where('is_published', $request->status === 'published');
+            }
+        };
+
+        $programQuery = Program::with([
+            'section',
+            'category',
+            'results' => function ($rq) use ($resultFilter) {
+                $resultFilter($rq);
+                $rq->with(['group', 'member'])
+                    ->orderByRaw("CASE position WHEN 'first' THEN 1 WHEN 'second' THEN 2 WHEN 'third' THEN 3 ELSE 4 END")
+                    ->orderBy('id');
+            },
+        ])->whereHas('results', $resultFilter);
 
         if ($request->filled('section_id')) {
-            $query->whereHas('program', fn($q) => $q->where('section_id', $request->section_id));
-        }
-
-        if ($request->filled('group_id')) {
-            $query->where('group_id', $request->group_id);
-        }
-
-        if ($request->filled('status')) {
-            $isPublished = $request->status === 'published';
-            $query->where('is_published', $isPublished);
+            $programQuery->where('section_id', $request->section_id);
         }
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('participant_name', 'like', "%{$search}%")
-                    ->orWhereHas('program', fn($pq) => $pq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
+            $programQuery->where(function ($pq) use ($search) {
+                $pq->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%")
+                    ->orWhereHas('results', fn($rq) => $rq->where('participant_name', 'like', "%{$search}%"));
             });
         }
 
-        $results = $query->latest()->paginate(20)->withQueryString();
+        $eventPrograms = $programQuery->withMax('results', 'id')
+            ->orderByDesc('results_max_id')
+            ->paginate(15)
+            ->withQueryString();
+
+        // Ensure all programs with existing results have a Result QR code assigned
+        $programsWithResults = Program::with(['section', 'category'])
+            ->whereHas('results')
+            ->withCount([
+                'results as published_results_count' => fn($q) => $q->where('is_published', true),
+                'results as total_results_count',
+            ])
+            ->orderBy('name')
+            ->get();
+
+        foreach ($programsWithResults as $prog) {
+            if (!$prog->hasResultQr()) {
+                $prog->ensureResultQr();
+            }
+        }
+
+        // Refresh QR info on paginated items if any were just auto-generated
+        $qrMap = $programsWithResults->keyBy('id');
+        foreach ($eventPrograms as $ep) {
+            if ($qrMap->has($ep->id)) {
+                $ep->result_qr_code = $qrMap->get($ep->id)->result_qr_code;
+                $ep->result_qr_generated_at = $qrMap->get($ep->id)->result_qr_generated_at;
+            }
+        }
 
         // Published vs Draft count
         $publishedCount = Result::where('is_published', true)->count();
         $draftCount = Result::where('is_published', false)->count();
 
-        return view('admin.results.index', compact('results', 'sections', 'groups', 'publishedCount', 'draftCount'));
+        return view('admin.results.index', compact(
+            'eventPrograms',
+            'sections',
+            'groups',
+            'publishedCount',
+            'draftCount',
+            'programsWithResults'
+        ));
     }
 
     public function create(Request $request)
@@ -156,14 +201,48 @@ class ResultController extends Controller
                 );
             }
 
-            // Auto update program status to completed
+            // Auto update program status to completed and ensure Result QR code exists
             $program->update(['status' => 'completed']);
+            $program->ensureResultQr();
         });
 
+        $program->loadMissing('section');
         $count = count($entriesToCreate);
 
         return redirect()->route('admin.results.index')
-            ->with('success', "Successfully saved {$count} result(s) for '{$program->name}'!");
+            ->with('success', "Successfully saved {$count} result(s) for '{$program->name}' and generated its Result QR code!")
+            ->with('uploaded_result_qr', [
+                'id' => $program->id,
+                'name' => $program->name,
+                'code' => $program->code,
+                'section' => $program->section->name ?? '',
+                'qr_code' => $program->result_qr_code,
+                'qr_payload' => $program->result_qr_payload,
+                'is_published' => $isPublished,
+            ]);
+    }
+
+    /**
+     * Generate or regenerate Result QR code for a program
+     */
+    public function generateQr(Program $program)
+    {
+        $program->loadMissing('section');
+        $code = $program->ensureResultQr(true);
+
+        ActivityLog::record('RESULT_QR_REGENERATED', "Regenerated Result QR code ({$code}) for {$program->name}.");
+
+        return back()
+            ->with('success', "Result QR code '{$code}' generated for '{$program->name}'.")
+            ->with('uploaded_result_qr', [
+                'id' => $program->id,
+                'name' => $program->name,
+                'code' => $program->code,
+                'section' => $program->section->name ?? '',
+                'qr_code' => $program->result_qr_code,
+                'qr_payload' => $program->result_qr_payload,
+                'is_published' => $program->isResultsPublished(),
+            ]);
     }
 
     public function edit(Result $result)
@@ -216,6 +295,27 @@ class ResultController extends Controller
         ActivityLog::record('RESULT_PUBLISH_TOGGLED', "Result for {$result->program->name} was {$statusStr}.");
 
         return back()->with('success', "Result has been {$statusStr}.");
+    }
+
+    /**
+     * Toggle publish status for all results of a given event/program at once
+     */
+    public function toggleProgramPublish(Program $program)
+    {
+        $hasUnpublished = Result::where('program_id', $program->id)
+            ->where('is_published', false)
+            ->exists();
+
+        $newStatus = $hasUnpublished;
+        $count = Result::where('program_id', $program->id)->update([
+            'is_published' => $newStatus,
+            'published_at' => $newStatus ? now() : null,
+        ]);
+
+        $statusStr = $newStatus ? 'published live' : 'reverted to draft';
+        ActivityLog::record('RESULT_PROGRAM_PUBLISH_TOGGLED', "All {$count} result(s) for {$program->name} were {$statusStr}.");
+
+        return back()->with('success', "All results for '{$program->name}' ({$count}) have been {$statusStr}.");
     }
 
     public function publishAllDrafts()

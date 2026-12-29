@@ -9,9 +9,15 @@
                 <h2 class="h4 fw-bold mb-1">Festival Rankings & Scoreboard</h2>
                 <p class="text-muted small mb-0">{{ $festName }} — Live group points and medal standings.</p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-danger shadow-sm" data-bs-toggle="modal" data-bs-target="#leaderboardAnalyticsQrModal">
+                    <i class="bi bi-qr-code-scan me-1"></i> Analytics QR
+                </button>
                 <a href="{{ route('admin.rankings.print') }}" target="_blank" class="btn btn-outline-dark shadow-sm">
                     <i class="bi bi-printer me-1"></i> Print Scoresheet
+                </a>
+                <a href="{{ route('public.leaderboard-analytics') }}" target="_blank" class="btn btn-outline-primary shadow-sm">
+                    <i class="bi bi-bar-chart-line me-1"></i> Full Analytics
                 </a>
                 <a href="{{ route('public.rankings') }}" target="_blank" class="btn btn-teal text-white shadow-sm"
                     style="background-color: #9b111e;">
@@ -137,4 +143,6 @@
             </div>
         </div>
     </div>
+
+    @include('admin.partials.leaderboard_qr_modal')
 @endsection

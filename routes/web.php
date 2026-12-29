@@ -26,8 +26,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicController::class, 'index'])->name('public.index');
 Route::get('/results', [PublicController::class, 'results'])->name('public.results');
 Route::get('/rankings', [PublicController::class, 'rankings'])->name('public.rankings');
+Route::get('/leaderboard-analytics', [PublicController::class, 'leaderboardAnalytics'])->name('public.leaderboard-analytics');
 Route::get('/programs', [PublicController::class, 'programs'])->name('public.programs');
 Route::get('/qr/{code}', [PublicController::class, 'qrVerify'])->name('public.qr.verify');
+Route::get('/result-qr/{code}', [PublicController::class, 'resultQrShow'])->name('public.result-qr.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -117,7 +119,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/results/{result}', [ResultController::class, 'update'])->name('results.update');
         Route::delete('/results/{result}', [ResultController::class, 'destroy'])->name('results.destroy');
         Route::match(['post', 'patch'], '/results/{result}/toggle-publish', [ResultController::class, 'togglePublish'])->name('results.toggle-publish');
+        Route::match(['post', 'patch'], '/results/program/{program}/toggle-publish', [ResultController::class, 'toggleProgramPublish'])->name('results.program.toggle-publish');
         Route::post('/results/publish-all', [ResultController::class, 'publishAllDrafts'])->name('results.publish-all');
+        Route::post('/results/qr/{program}', [ResultController::class, 'generateQr'])->name('results.qr.generate');
         Route::get('/results/category-marks/{program}/{position}', [ResultController::class, 'getCategoryMarks'])->name('results.category-marks');
 
         // Rankings & Printable Reports
