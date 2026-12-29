@@ -80,6 +80,28 @@
                                         value="{{ old('remarks', $result->remarks) }}">
                                 </div>
 
+                                @if($result->isGroupEvent())
+                                    @php $editTeamMembers = $result->getTeamMembers(); @endphp
+                                    <div class="col-12">
+                                        <div class="p-3 bg-primary-subtle border border-primary-subtle rounded-3">
+                                            <div class="fw-bold small text-dark mb-1">
+                                                <i class="bi bi-people-fill text-primary me-1"></i>
+                                                Group Event Result (Counts toward Group Score only — excluded from Individual Points)
+                                            </div>
+                                            @if($editTeamMembers->isNotEmpty())
+                                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                                    @foreach($editTeamMembers as $tm)
+                                                        <span class="badge bg-white text-dark border fw-normal">
+                                                            @if($tm->chest_number)<span class="text-danger font-monospace">#{{ $tm->chest_number }}</span>@endif
+                                                            {{ $tm->name }}
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endif
+
                                 <div class="col-12">
                                     <div class="p-3 bg-light rounded-3 border">
                                         <div class="form-check form-switch">

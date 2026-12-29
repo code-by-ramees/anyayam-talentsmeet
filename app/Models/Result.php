@@ -13,6 +13,7 @@ class Result extends Model
         'program_id',
         'group_id',
         'member_id',
+        'team_number',
         'participant_name',
         'position',
         'marks',
@@ -22,6 +23,7 @@ class Result extends Model
     ];
 
     protected $casts = [
+        'team_number' => 'integer',
         'marks' => 'integer',
         'is_published' => 'boolean',
         'published_at' => 'datetime',
@@ -40,6 +42,34 @@ class Result extends Model
     public function member()
     {
         return $this->belongsTo(Member::class);
+    }
+
+    public function isGroupEvent(): bool
+    {
+        return $this->program?->type === 'group';
+    }
+
+    /**
+     * Fetch registered team members for a group-event result.
+     */
+    public function getTeamMembers()
+    {
+        if (!$this->isGroupEvent() || !$this->program_id || !$this->group_id) {
+            return collect();
+        }
+
+        $query = ProgramRegistration::with('member')
+            ->where('program_id', $this->program_id)
+            ->where('group_id', $this->group_id);
+
+        if ($this->team_number) {
+            $query->where('team_number', $this->team_number);
+        }
+
+        return $query->get()
+            ->pluck('member')
+            ->filter()
+            ->values();
     }
 
     public function getPositionBadgeClass(): string

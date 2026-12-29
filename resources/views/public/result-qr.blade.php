@@ -71,6 +71,7 @@
                                 @php
                                     $style = $positionStyles[$res->position] ?? ['bg' => '#f8fafc', 'border' => '#e2e8f0', 'icon' => 'bi-award', 'title' => $res->getPositionLabel()];
                                     $chest = $res->member?->chest_number;
+                                    $qrTeamMembers = $res->isGroupEvent() ? $res->getTeamMembers() : collect();
                                 @endphp
                                 <div class="p-3 rounded-4 border d-flex flex-wrap align-items-center justify-content-between gap-3"
                                     style="background-color: {{ $style['bg'] }}; border-color: {{ $style['border'] }} !important;">
@@ -84,6 +85,12 @@
                                                 {{ $res->getPositionLabel() }}
                                             </span>
                                             <h5 class="fw-bold text-dark mb-1">{{ $res->participant_name }}</h5>
+                                            @if($qrTeamMembers->isNotEmpty())
+                                                <div class="small text-muted mb-1">
+                                                    <i class="bi bi-people-fill me-1 text-primary"></i>
+                                                    {{ $qrTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ') }}
+                                                </div>
+                                            @endif
                                             <div class="d-flex flex-wrap align-items-center gap-2 small">
                                                 <span class="badge text-white rounded-pill px-2 py-1"
                                                     style="background-color: {{ $res->group->color ?? '#9b111e' }};">

@@ -121,7 +121,13 @@
                                     </span>
                                 </td>
                                 <td>
+                                    @php $resTeamMembers = $res->isGroupEvent() ? $res->getTeamMembers() : collect(); @endphp
                                     <div class="fw-bold text-dark">{{ $res->participant_name }}</div>
+                                    @if($resTeamMembers->isNotEmpty())
+                                        <small class="text-muted d-block fs-xs">
+                                            <i class="bi bi-people-fill me-1 text-primary"></i>{{ $resTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ') }}
+                                        </small>
+                                    @endif
                                     @if($res->remarks)
                                         <small class="text-muted fs-xs"><i class="bi bi-chat-left-quote me-1"></i>{{ $res->remarks }}</small>
                                     @endif

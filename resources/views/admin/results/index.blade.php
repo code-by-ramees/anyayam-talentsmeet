@@ -162,6 +162,9 @@
                                     <div class="d-flex flex-wrap gap-1 mt-1">
                                         <span class="badge bg-light text-secondary border font-monospace">{{ $prog->code }}</span>
                                         <span class="badge bg-secondary-subtle text-secondary border text-capitalize">{{ $prog->stage_label }}</span>
+                                        @if($prog->type === 'group')
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Group Event</span>
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="align-top py-3">
@@ -177,17 +180,28 @@
                                 <td class="py-2">
                                     <div class="d-flex flex-column gap-2">
                                         @foreach($prog->results as $res)
+                                            @php
+                                                $rowTeamMembers = $prog->type === 'group' ? $res->getTeamMembers() : collect();
+                                            @endphp
                                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-2 py-1 rounded-3 bg-light border">
-                                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                                    <span class="{{ $res->getPositionBadgeClass() }} px-2 py-1" style="font-size: 0.75rem;">
-                                                        <i class="bi bi-trophy-fill me-1"></i>{{ $res->getPositionLabel() }}
-                                                    </span>
-                                                    <span class="badge text-white" style="background-color: {{ $res->group->color ?? '#9b111e' }}; font-size: 0.72rem;">
-                                                        {{ $res->group->name ?? 'N/A' }}
-                                                    </span>
-                                                    <span class="fw-semibold text-dark small">{{ $res->participant_name }}</span>
-                                                    @if($res->remarks)
-                                                        <small class="text-muted fst-italic">({{ $res->remarks }})</small>
+                                                <div>
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <span class="{{ $res->getPositionBadgeClass() }} px-2 py-1" style="font-size: 0.75rem;">
+                                                            <i class="bi bi-trophy-fill me-1"></i>{{ $res->getPositionLabel() }}
+                                                        </span>
+                                                        <span class="badge text-white" style="background-color: {{ $res->group->color ?? '#9b111e' }}; font-size: 0.72rem;">
+                                                            {{ $res->group->name ?? 'N/A' }}
+                                                        </span>
+                                                        <span class="fw-semibold text-dark small">{{ $res->participant_name }}</span>
+                                                        @if($res->remarks)
+                                                            <small class="text-muted fst-italic">({{ $res->remarks }})</small>
+                                                        @endif
+                                                    </div>
+                                                    @if($rowTeamMembers->isNotEmpty())
+                                                        <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                                            <i class="bi bi-people-fill me-1 text-primary"></i>Members:
+                                                            {{ $rowTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ') }}
+                                                        </div>
                                                     @endif
                                                 </div>
                                                 <div class="d-flex align-items-center gap-1 ms-auto">

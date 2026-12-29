@@ -119,6 +119,7 @@ class ResultController extends Controller
 
         $program = Program::with('category')->findOrFail($validated['program_id']);
         $isPublished = $request->boolean('is_published', false);
+        $isGroupEvent = $program->type === 'group';
 
         $entriesToCreate = [];
         $positions = ['first', 'second', 'third'];
@@ -130,28 +131,61 @@ class ResultController extends Controller
             }
 
             foreach ($rows as $row) {
-                $groupId = $row['group_id'] ?? null;
+                $groupId = !empty($row['group_id']) ? (int) $row['group_id'] : null;
                 $participantName = trim($row['participant_name'] ?? '');
-                $memberId = !empty($row['member_id']) ? (int) $row['member_id'] : null;
+                $memberId = $isGroupEvent ? null : (!empty($row['member_id']) ? (int) $row['member_id'] : null);
+                $teamNumber = $isGroupEvent && !empty($row['team_number']) ? (int) $row['team_number'] : null;
 
                 // Skip blank/unselected rows
-                if (empty($groupId) || $participantName === '') {
+                if (empty($groupId) || ($participantName === '' && !$isGroupEvent)) {
                     continue;
                 }
 
-                // If member_id is provided, ensure group_id matches member's group
-                if ($memberId) {
+                if ($isGroupEvent) {
+                    $teamNumber = $teamNumber ?: 1;
+                    $group = Group::find($groupId);
+                    if (!$group) {
+                        continue;
+                    }
+
+                    // Ensure this team actually has registered members in this group event
+                    $hasTeamRegistrations = ProgramRegistration::where('program_id', $program->id)
+                        ->where('group_id', $groupId)
+                        ->where('team_number', $teamNumber)
+                        ->exists();
+
+                    if (!$hasTeamRegistrations) {
+                        return back()->withErrors([
+                            'winners' => "No registered members found for {$group->name} (Team #{$teamNumber}) in '{$program->name}'.",
+                        ])->withInput();
+                    }
+
+                    if ($participantName === '') {
+                        $participantName = ($program->max_groups ?? 1) > 1
+                            ? "{$group->name} — Team #{$teamNumber}"
+                            : $group->name;
+                    }
+                } elseif ($memberId) {
+                    // For individual events, ensure group_id matches member's group
                     $member = Member::find($memberId);
                     if ($member) {
                         $groupId = $member->group_id;
                     }
                 }
 
-                // Prevent entering the exact same participant twice for the same position in this program
+                // Prevent entering the exact same team/participant twice for the same position in this program
                 $duplicateExists = Result::where('program_id', $program->id)
                     ->where('position', $pos)
-                    ->where(function ($q) use ($memberId, $participantName, $groupId) {
-                        if ($memberId) {
+                    ->where(function ($q) use ($isGroupEvent, $memberId, $participantName, $groupId, $teamNumber) {
+                        if ($isGroupEvent) {
+                            $q->where('group_id', $groupId)
+                                ->where(function ($tq) use ($teamNumber) {
+                                    $tq->where('team_number', $teamNumber);
+                                    if ($teamNumber === 1) {
+                                        $tq->orWhereNull('team_number');
+                                    }
+                                });
+                        } elseif ($memberId) {
                             $q->where('member_id', $memberId);
                         } else {
                             $q->where('group_id', $groupId)
@@ -163,7 +197,7 @@ class ResultController extends Controller
                 if ($duplicateExists) {
                     $posLabel = ucfirst($pos) . ' Prize';
                     return back()->withErrors([
-                        'winners' => "Participant '{$participantName}' already has a {$posLabel} result for '{$program->name}'.",
+                        'winners' => "'{$participantName}' already has a {$posLabel} result for '{$program->name}'.",
                     ])->withInput();
                 }
 
@@ -175,6 +209,7 @@ class ResultController extends Controller
                     'program_id' => $program->id,
                     'group_id' => (int) $groupId,
                     'member_id' => $memberId,
+                    'team_number' => $teamNumber,
                     'participant_name' => $participantName,
                     'position' => $pos,
                     'marks' => max(0, $marks),
@@ -266,9 +301,11 @@ class ResultController extends Controller
 
         $wasPublished = $result->is_published;
         $nowPublished = $request->boolean('is_published');
+        $result->loadMissing('program');
 
         $result->update([
             'group_id' => $validated['group_id'],
+            'member_id' => ($result->program?->type === 'group') ? null : $result->member_id,
             'participant_name' => $validated['participant_name'],
             'position' => $validated['position'],
             'marks' => $validated['marks'],
@@ -359,7 +396,7 @@ class ResultController extends Controller
     }
 
     /**
-     * AJAX endpoint to return only registered participants for a program
+     * AJAX endpoint to return registered participants (individual) or registered teams with members (group)
      */
     public function getProgramParticipants(Program $program)
     {
@@ -375,19 +412,66 @@ class ResultController extends Controller
             $m = $reg->member;
             $g = $reg->group;
             $chest = $reg->chest_number ?: ($m->chest_number ?? null);
+            $uidPart = ($m && $m->uid) ? " ({$m->uid})" : ($chest ? " (#{$chest})" : '');
             return [
                 'member_id' => $m->id ?? null,
                 'group_id' => $g->id ?? ($m->group_id ?? null),
                 'group_name' => $g->name ?? '',
                 'group_code' => $g->code ?? '',
+                'team_number' => $reg->team_number ?? 1,
                 'name' => $m->name ?? 'Unknown',
                 'uid' => $m->uid ?? '',
                 'chest_number' => $chest,
                 'class_year' => $m->class_year ?? '',
-                'participant_name' => $m ? "{$m->name} ({$m->uid})" : 'Unknown',
+                'participant_name' => $m ? "{$m->name}{$uidPart}" : 'Unknown',
                 'is_registered' => true,
             ];
         });
+
+        // Build grouped teams list for Group / Team programs
+        $isGroupEvent = $program->type === 'group';
+        $maxGroups = max(1, (int) ($program->max_groups ?? 1));
+        $teamsList = collect();
+
+        if ($isGroupEvent) {
+            $teamsList = $registrations
+                ->groupBy(fn($reg) => ($reg->group_id ?? 0) . '_' . ($reg->team_number ?? 1))
+                ->map(function ($teamRegs) use ($maxGroups) {
+                    $first = $teamRegs->first();
+                    $g = $first->group;
+                    $teamNum = (int) ($first->team_number ?? 1);
+                    $groupName = $g->name ?? 'Unknown Group';
+                    $teamLabel = $maxGroups > 1 ? "{$groupName} — Team #{$teamNum}" : $groupName;
+
+                    $members = $teamRegs->map(function ($r) {
+                        $m = $r->member;
+                        $chest = $r->chest_number ?: ($m->chest_number ?? null);
+                        return [
+                            'id' => $m->id ?? null,
+                            'name' => $m->name ?? 'Unknown',
+                            'chest_number' => $chest,
+                            'uid' => $m->uid ?? '',
+                            'class_year' => $m->class_year ?? '',
+                        ];
+                    })->values();
+
+                    return [
+                        'key' => ($g->id ?? 0) . '_' . $teamNum,
+                        'group_id' => $g->id ?? null,
+                        'group_name' => $groupName,
+                        'group_code' => $g->code ?? '',
+                        'group_color' => $g->color ?? '#9b111e',
+                        'team_number' => $teamNum,
+                        'team_label' => $teamLabel,
+                        'participant_name' => $teamLabel,
+                        'members' => $members,
+                        'members_count' => $members->count(),
+                        'members_text' => $members->map(fn($m) => $m['name'] . ($m['chest_number'] ? " (#{$m['chest_number']})" : ''))->implode(', '),
+                    ];
+                })
+                ->sortBy(fn($t) => sprintf('%s_%03d', $t['group_name'], $t['team_number']))
+                ->values();
+        }
 
         $existingResults = $program->results->map(function ($r) {
             return [
@@ -402,11 +486,14 @@ class ResultController extends Controller
 
         return response()->json([
             'success' => true,
+            'is_group_event' => $isGroupEvent,
             'program' => [
                 'id' => $program->id,
                 'name' => $program->name,
                 'code' => $program->code,
                 'type' => $program->type,
+                'max_groups' => $maxGroups,
+                'max_members' => max(1, (int) ($program->max_members ?? $program->max_participants ?? 1)),
                 'section_name' => $program->section->name ?? '',
                 'category_name' => $program->category->name ?? '',
                 'first_marks' => $program->category->first_marks ?? 0,
@@ -414,6 +501,7 @@ class ResultController extends Controller
                 'third_marks' => $program->category->third_marks ?? 0,
             ],
             'registered' => $registeredList,
+            'teams' => $teamsList,
             'existing_results' => $existingResults,
         ]);
     }

@@ -43,7 +43,14 @@
                                     </span>
                                 </td>
                                 <td>
+                                    <?php $grpTeamMembers = $res->isGroupEvent() ? $res->getTeamMembers() : collect(); ?>
                                     <div class="fw-bold text-dark"><?php echo e($res->participant_name); ?></div>
+                                    <?php if($grpTeamMembers->isNotEmpty()): ?>
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-people-fill me-1 text-primary"></i><?php echo e($grpTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ')); ?>
+
+                                        </small>
+                                    <?php endif; ?>
                                 </td>
                                 <td>
                                     <span class="badge <?php echo e($res->getPositionBadgeClass()); ?> px-3 py-2 fs-6">

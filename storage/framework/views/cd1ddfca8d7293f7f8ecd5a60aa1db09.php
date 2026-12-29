@@ -123,7 +123,14 @@
                                     </span>
                                 </td>
                                 <td>
+                                    <?php $resTeamMembers = $res->isGroupEvent() ? $res->getTeamMembers() : collect(); ?>
                                     <div class="fw-bold text-dark"><?php echo e($res->participant_name); ?></div>
+                                    <?php if($resTeamMembers->isNotEmpty()): ?>
+                                        <small class="text-muted d-block fs-xs">
+                                            <i class="bi bi-people-fill me-1 text-primary"></i><?php echo e($resTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ')); ?>
+
+                                        </small>
+                                    <?php endif; ?>
                                     <?php if($res->remarks): ?>
                                         <small class="text-muted fs-xs"><i class="bi bi-chat-left-quote me-1"></i><?php echo e($res->remarks); ?></small>
                                     <?php endif; ?>

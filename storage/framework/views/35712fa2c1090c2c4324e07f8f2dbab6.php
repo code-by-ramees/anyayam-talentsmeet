@@ -162,6 +162,9 @@
                                     <div class="d-flex flex-wrap gap-1 mt-1">
                                         <span class="badge bg-light text-secondary border font-monospace"><?php echo e($prog->code); ?></span>
                                         <span class="badge bg-secondary-subtle text-secondary border text-capitalize"><?php echo e($prog->stage_label); ?></span>
+                                        <?php if($prog->type === 'group'): ?>
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Group Event</span>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                                 <td class="align-top py-3">
@@ -179,19 +182,31 @@
                                 <td class="py-2">
                                     <div class="d-flex flex-column gap-2">
                                         <?php $__currentLoopData = $prog->results; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $res): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <?php
+                                                $rowTeamMembers = $prog->type === 'group' ? $res->getTeamMembers() : collect();
+                                            ?>
                                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-2 py-1 rounded-3 bg-light border">
-                                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                                    <span class="<?php echo e($res->getPositionBadgeClass()); ?> px-2 py-1" style="font-size: 0.75rem;">
-                                                        <i class="bi bi-trophy-fill me-1"></i><?php echo e($res->getPositionLabel()); ?>
+                                                <div>
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <span class="<?php echo e($res->getPositionBadgeClass()); ?> px-2 py-1" style="font-size: 0.75rem;">
+                                                            <i class="bi bi-trophy-fill me-1"></i><?php echo e($res->getPositionLabel()); ?>
 
-                                                    </span>
-                                                    <span class="badge text-white" style="background-color: <?php echo e($res->group->color ?? '#9b111e'); ?>; font-size: 0.72rem;">
-                                                        <?php echo e($res->group->name ?? 'N/A'); ?>
+                                                        </span>
+                                                        <span class="badge text-white" style="background-color: <?php echo e($res->group->color ?? '#9b111e'); ?>; font-size: 0.72rem;">
+                                                            <?php echo e($res->group->name ?? 'N/A'); ?>
 
-                                                    </span>
-                                                    <span class="fw-semibold text-dark small"><?php echo e($res->participant_name); ?></span>
-                                                    <?php if($res->remarks): ?>
-                                                        <small class="text-muted fst-italic">(<?php echo e($res->remarks); ?>)</small>
+                                                        </span>
+                                                        <span class="fw-semibold text-dark small"><?php echo e($res->participant_name); ?></span>
+                                                        <?php if($res->remarks): ?>
+                                                            <small class="text-muted fst-italic">(<?php echo e($res->remarks); ?>)</small>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                    <?php if($rowTeamMembers->isNotEmpty()): ?>
+                                                        <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                                            <i class="bi bi-people-fill me-1 text-primary"></i>Members:
+                                                            <?php echo e($rowTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ')); ?>
+
+                                                        </div>
                                                     <?php endif; ?>
                                                 </div>
                                                 <div class="d-flex align-items-center gap-1 ms-auto">

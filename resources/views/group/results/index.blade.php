@@ -44,7 +44,13 @@
                                     </span>
                                 </td>
                                 <td>
+                                    @php $grpTeamMembers = $res->isGroupEvent() ? $res->getTeamMembers() : collect(); @endphp
                                     <div class="fw-bold text-dark">{{ $res->participant_name }}</div>
+                                    @if($grpTeamMembers->isNotEmpty())
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-people-fill me-1 text-primary"></i>{{ $grpTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ') }}
+                                        </small>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="badge {{ $res->getPositionBadgeClass() }} px-3 py-2 fs-6">
