@@ -33,9 +33,12 @@ class AuthController extends Controller
             $user = Auth::user();
 
             if (! $user->isSuperAdmin()) {
+                $isStage = $user->isStageAdmin();
                 Auth::logout();
                 return back()->withErrors([
-                    'username' => 'Access denied. You do not have Super Admin permissions.',
+                    'username' => $isStage
+                        ? 'This is a Stage Admin account. Please sign in through the Stage Portal (/stage/login).'
+                        : 'Access denied. You do not have Super Admin permissions.',
                 ])->onlyInput('username');
             }
 

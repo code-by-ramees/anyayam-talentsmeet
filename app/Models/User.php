@@ -41,6 +41,11 @@ class User extends Authenticatable
         return $this->role === 'group_user';
     }
 
+    public function isStageAdmin(): bool
+    {
+        return $this->role === 'stage_admin';
+    }
+
     public function group()
     {
         return $this->belongsTo(Group::class);

@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Group\AuthController as GroupAuthController;
 use App\Http\Controllers\Group\PortalController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\Stage\AuthController as StageAuthController;
+use App\Http\Controllers\Stage\PortalController as StagePortalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -180,5 +182,28 @@ Route::prefix('group')->name('group.')->group(function () {
 
         // Group Rankings
         Route::get('/rankings', [PortalController::class, 'rankings'])->name('rankings');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Stage Admin Portal (Stage Events & Talent ID QR Check-in)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('stage')->name('stage.')->group(function () {
+    Route::get('/login', [StageAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [StageAuthController::class, 'login'])->name('login.submit');
+    Route::post('/logout', [StageAuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('stage_admin')->group(function () {
+        Route::get('/', fn() => redirect()->route('stage.dashboard'));
+        Route::get('/dashboard', [StagePortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/events/{program}/scan', [StagePortalController::class, 'scan'])->name('events.scan');
+        Route::post('/events/{program}/assign-code', [StagePortalController::class, 'assignCode'])->name('events.assign-code');
+        Route::delete('/events/{program}/registrations/{registration}/code', [StagePortalController::class, 'clearCode'])->name('events.clear-code');
+
+        // Change Stage Admin Password
+        Route::get('/change-password', [StageAuthController::class, 'showChangePassword'])->name('password.edit');
+        Route::post('/change-password', [StageAuthController::class, 'updatePassword'])->name('password.update');
     });
 });

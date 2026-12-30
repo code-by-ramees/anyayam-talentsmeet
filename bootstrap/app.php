@@ -15,11 +15,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'super_admin' => \App\Http\Middleware\SuperAdminMiddleware::class,
             'group_user'  => \App\Http\Middleware\GroupUserMiddleware::class,
+            'stage_admin' => \App\Http\Middleware\StageAdminMiddleware::class,
         ]);
         
-        $middleware->redirectGuestsTo(fn (Request $request) => 
-            $request->is('group*') ? route('group.login') : route('admin.login')
-        );
+        $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
+            $request->is('group*') => route('group.login'),
+            $request->is('stage*') => route('stage.login'),
+            default => route('admin.login'),
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

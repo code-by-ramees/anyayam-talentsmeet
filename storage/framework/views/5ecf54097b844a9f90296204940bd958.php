@@ -472,7 +472,13 @@
                     </li>
                 </ul>
 
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <!-- Stage Admin Portal Login Button -->
+                    <a href="<?php echo e(route('stage.login')); ?>"
+                        class="btn btn-outline-danger rounded-pill px-3 btn-sm fw-bold">
+                        <i class="bi bi-qr-code-scan me-1"></i> Stage Portal
+                    </a>
+
                     <!-- Group Portal Login Button -->
                     <a href="<?php echo e(route('group.login')); ?>" class="btn btn-outline-dark rounded-pill px-3 btn-sm fw-bold">
                         <i class="bi bi-people-fill me-1 text-crimson"></i> Group Portal

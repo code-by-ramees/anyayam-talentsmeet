@@ -105,6 +105,10 @@ unset($__errorArgs, $__bag); ?>
                 <a href="<?php echo e(route('public.index')); ?>" class="text-muted small text-decoration-none">
                     <i class="bi bi-arrow-left me-1"></i> Return to Live Leaderboard
                 </a>
+                <span class="mx-2 text-muted">&bull;</span>
+                <a href="<?php echo e(route('stage.login')); ?>" class="text-danger small fw-semibold text-decoration-none">
+                    <i class="bi bi-qr-code-scan me-1"></i> Stage Portal Login
+                </a>
             </div>
 
         </div>

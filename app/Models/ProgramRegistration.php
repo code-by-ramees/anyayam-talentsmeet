@@ -18,10 +18,13 @@ class ProgramRegistration extends Model
         'chest_number',
         'registered_by',
         'notes',
+        'stage_code',
+        'checked_in_at',
     ];
 
     protected $casts = [
         'team_number' => 'integer',
+        'checked_in_at' => 'datetime',
     ];
 
     public function program(): BelongsTo

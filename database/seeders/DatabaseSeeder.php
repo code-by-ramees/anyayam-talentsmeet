@@ -38,6 +38,17 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // 2b. Stage Admin User
+        User::updateOrCreate(
+            ['username' => 'stageadmin'],
+            [
+                'name' => 'Stage Administrator',
+                'email' => 'stageadmin@collegefest.com',
+                'password' => Hash::make('stage123'),
+                'role' => 'stage_admin',
+            ]
+        );
+
         // 3. Sections
         Section::firstOrCreate(
             ['code' => 'BAK'],
