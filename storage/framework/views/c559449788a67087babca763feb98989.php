@@ -749,16 +749,24 @@
                     <a href="<?php echo e(route('public.results')); ?>" class="small text-decoration-none fw-semibold">View All &rarr;</a>
                 </div>
                 <div class="list-group list-group-flush">
-                    <?php $__empty_1 = true; $__currentLoopData = $latestResults; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $res): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                        <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
-                            <div>
-                                <div class="fw-bold small text-dark"><?php echo e($res->program->name ?? ''); ?></div>
-                                <div class="small text-muted">
-                                    <span class="<?php echo e($res->getPositionBadgeClass()); ?> me-1"><?php echo e($res->getPositionLabel()); ?></span>
-                                    <strong><?php echo e($res->participant_name); ?></strong> (<?php echo e($res->group->name ?? ''); ?>)
-                                </div>
+                    <?php $__empty_1 = true; $__currentLoopData = $latestEventPrograms; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prog): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                        <div class="list-group-item py-2 px-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="fw-bold small text-dark"><?php echo e($prog->name); ?></div>
+                                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;"><?php echo e($prog->section->name ?? ''); ?></span>
                             </div>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">+<?php echo e($res->marks); ?> pts</span>
+                            <div class="d-flex flex-column gap-1">
+                                <?php $__currentLoopData = $prog->publishedResults; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $res): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <div class="d-flex justify-content-between align-items-center small">
+                                        <div>
+                                            <span class="<?php echo e($res->getPositionBadgeClass()); ?> me-1"><?php echo e($res->getPositionLabel()); ?></span>
+                                            <strong class="text-dark"><?php echo e($res->participant_name); ?></strong>
+                                            <span class="text-muted">(<?php echo e($res->group->name ?? ''); ?>)</span>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">+<?php echo e($res->marks); ?> pts</span>
+                                    </div>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
                         </div>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                         <div class="p-4 text-center text-muted small">No published results yet.</div>

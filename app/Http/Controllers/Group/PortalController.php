@@ -34,11 +34,24 @@ class PortalController extends Controller
         $group = $this->currentGroup()->load(['members']);
         $festName = Setting::get('fest_name', "Masa Talents' Meet 26");
 
-        // My Group's published awards
+        // My Group's published awards (grouped by event with full 1st, 2nd, 3rd podium)
         $myResults = Result::with(['program.category', 'program.section'])
             ->where('group_id', $group->id)
             ->where('is_published', true)
             ->latest('published_at')
+            ->get();
+
+        $myEventPrograms = Program::with([
+            'section',
+            'category',
+            'publishedResults' => fn($rq) => $rq->with(['group', 'member'])
+                ->orderByRaw("CASE position WHEN 'first' THEN 1 WHEN 'second' THEN 2 WHEN 'third' THEN 3 ELSE 4 END")
+                ->orderBy('id'),
+        ])
+            ->whereHas('publishedResults', fn($rq) => $rq->where('group_id', $group->id))
+            ->withMax('publishedResults', 'published_at')
+            ->orderByDesc('published_results_max_published_at')
+            ->take(4)
             ->get();
 
         $totalMarks = (int) $myResults->sum('marks');
@@ -62,6 +75,7 @@ class PortalController extends Controller
             'group',
             'festName',
             'myResults',
+            'myEventPrograms',
             'totalMarks',
             'firstPrizes',
             'secondPrizes',
@@ -283,22 +297,28 @@ class PortalController extends Controller
     }
 
     /**
-     * View Published Results won by this group
+     * View Published Results grouped by Event (showing 1st, 2nd & 3rd in one card)
      */
     public function results()
     {
         $group = $this->currentGroup();
         $festName = Setting::get('fest_name', "Masa Talents' Meet 26");
 
-        $results = Result::with(['program.category', 'program.section'])
-            ->where('group_id', $group->id)
-            ->where('is_published', true)
-            ->latest('published_at')
-            ->paginate(15);
+        $eventPrograms = Program::with([
+            'section',
+            'category',
+            'publishedResults' => fn($rq) => $rq->with(['group', 'member'])
+                ->orderByRaw("CASE position WHEN 'first' THEN 1 WHEN 'second' THEN 2 WHEN 'third' THEN 3 ELSE 4 END")
+                ->orderBy('id'),
+        ])
+            ->whereHas('publishedResults', fn($rq) => $rq->where('group_id', $group->id))
+            ->withMax('publishedResults', 'published_at')
+            ->orderByDesc('published_results_max_published_at')
+            ->paginate(12);
 
         $totalMarks = (int) Result::where('group_id', $group->id)->where('is_published', true)->sum('marks');
 
-        return view('group.results.index', compact('group', 'festName', 'results', 'totalMarks'));
+        return view('group.results.index', compact('group', 'festName', 'eventPrograms', 'totalMarks'));
     }
 
     /**

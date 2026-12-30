@@ -76,91 +76,43 @@
         </form>
     </div>
 
-    <!-- Results Table -->
-    <div class="fest-card overflow-hidden">
-        <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
-            <h6 class="fw-bold mb-0 text-dark">
-                Official Results Feed
-            </h6>
-            <span class="badge bg-white text-muted border"><?php echo e($results->total()); ?> Results Published</span>
+    <!-- Results Feed (Grouped: One Card per Event with 1st, 2nd & 3rd) -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0 text-dark">
+            Official Results Feed
+        </h6>
+        <span class="badge bg-white text-muted border px-3 py-2 rounded-pill">
+            <?php echo e($eventPrograms->total()); ?> <?php echo e(Str::plural('Event', $eventPrograms->total())); ?> Published
+        </span>
+    </div>
+
+    <?php if($eventPrograms->isEmpty()): ?>
+        <div class="fest-card p-5 text-center text-muted bg-white">
+            <i class="bi bi-inbox display-4 d-block mb-2 text-muted"></i>
+            <h5>No published results found.</h5>
+            <p class="small mb-0">Try clearing your filters or search keywords.</p>
+            <a href="<?php echo e(route('public.results')); ?>" class="btn btn-sm btn-outline-secondary rounded-pill mt-2">Clear Filters</a>
+        </div>
+    <?php else: ?>
+        <div class="row g-3 g-md-4">
+            <?php $__currentLoopData = $eventPrograms; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prog): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <div class="col-12 col-lg-6">
+                    <?php echo $__env->make('partials.event_result_card', [
+                        'prog' => $prog,
+                        'highlightGroupId' => request('group_id') ? (int) request('group_id') : null,
+                    ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                </div>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
         </div>
 
-        <?php if($results->isEmpty()): ?>
-            <div class="p-5 text-center text-muted">
-                <i class="bi bi-inbox display-4 d-block mb-2 text-muted"></i>
-                <h5>No published results found.</h5>
-                <p class="small mb-0">Try clearing your filters or search keywords.</p>
-                <a href="<?php echo e(route('public.results')); ?>" class="btn btn-sm btn-outline-secondary rounded-pill mt-2">Clear Filters</a>
+        <!-- Pagination -->
+        <?php if($eventPrograms->hasPages()): ?>
+            <div class="mt-4 d-flex justify-content-center">
+                <?php echo e($eventPrograms->links()); ?>
+
             </div>
-        <?php else: ?>
-            <div class="table-responsive mb-0">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light small text-uppercase text-muted">
-                        <tr>
-                            <th>Program</th>
-                            <th>Section & Category</th>
-                            <th>Position & Prize</th>
-                            <th>Participant / Team</th>
-                            <th>Group</th>
-                            <th class="text-end pe-4">Points</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php $__currentLoopData = $results; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $res): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <tr>
-                                <td>
-                                    <strong class="text-dark"><?php echo e($res->program->name); ?></strong>
-                                    <small class="text-muted d-block fs-xs"><?php echo e($res->program->code); ?></small>
-                                </td>
-                                <td>
-                                    <span class="badge bg-light text-dark border"><?php echo e($res->program->section->name); ?></span>
-                                    <span class="badge bg-secondary-subtle text-secondary"><?php echo e($res->program->category->name); ?></span>
-                                </td>
-                                <td>
-                                    <span class="<?php echo e($res->getPositionBadgeClass()); ?> rounded-pill px-3 py-1 fw-bold">
-                                        <?php echo e($res->getPositionLabel()); ?>
-
-                                    </span>
-                                </td>
-                                <td>
-                                    <?php $resTeamMembers = $res->isGroupEvent() ? $res->getTeamMembers() : collect(); ?>
-                                    <div class="fw-bold text-dark"><?php echo e($res->participant_name); ?></div>
-                                    <?php if($resTeamMembers->isNotEmpty()): ?>
-                                        <small class="text-muted d-block fs-xs">
-                                            <i class="bi bi-people-fill me-1 text-primary"></i><?php echo e($resTeamMembers->map(fn($m) => ($m->chest_number ? "#{$m->chest_number} " : '') . $m->name)->implode(', ')); ?>
-
-                                        </small>
-                                    <?php endif; ?>
-                                    <?php if($res->remarks): ?>
-                                        <small class="text-muted fs-xs"><i class="bi bi-chat-left-quote me-1"></i><?php echo e($res->remarks); ?></small>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span style="width: 12px; height: 12px; border-radius: 50%; background-color: <?php echo e($res->group->color); ?>;"></span>
-                                        <span class="fw-bold text-dark"><?php echo e($res->group->name); ?></span>
-                                    </div>
-                                </td>
-                                <td class="text-end pe-4">
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 px-3 py-1 fw-bold">
-                                        +<?php echo e($res->marks); ?> Pts
-                                    </span>
-                                </td>
-                            </tr>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination -->
-            <?php if($results->hasPages()): ?>
-                <div class="p-3 border-top bg-light">
-                    <?php echo e($results->links()); ?>
-
-                </div>
-            <?php endif; ?>
         <?php endif; ?>
-    </div>
+    <?php endif; ?>
 </div>
 <?php $__env->stopSection(); ?>
 

@@ -745,16 +745,24 @@
                     <a href="{{ route('public.results') }}" class="small text-decoration-none fw-semibold">View All &rarr;</a>
                 </div>
                 <div class="list-group list-group-flush">
-                    @forelse($latestResults as $res)
-                        <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
-                            <div>
-                                <div class="fw-bold small text-dark">{{ $res->program->name ?? '' }}</div>
-                                <div class="small text-muted">
-                                    <span class="{{ $res->getPositionBadgeClass() }} me-1">{{ $res->getPositionLabel() }}</span>
-                                    <strong>{{ $res->participant_name }}</strong> ({{ $res->group->name ?? '' }})
-                                </div>
+                    @forelse($latestEventPrograms as $prog)
+                        <div class="list-group-item py-2 px-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="fw-bold small text-dark">{{ $prog->name }}</div>
+                                <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">{{ $prog->section->name ?? '' }}</span>
                             </div>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">+{{ $res->marks }} pts</span>
+                            <div class="d-flex flex-column gap-1">
+                                @foreach($prog->publishedResults as $res)
+                                    <div class="d-flex justify-content-between align-items-center small">
+                                        <div>
+                                            <span class="{{ $res->getPositionBadgeClass() }} me-1">{{ $res->getPositionLabel() }}</span>
+                                            <strong class="text-dark">{{ $res->participant_name }}</strong>
+                                            <span class="text-muted">({{ $res->group->name ?? '' }})</span>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">+{{ $res->marks }} pts</span>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                     @empty
                         <div class="p-4 text-center text-muted small">No published results yet.</div>

@@ -217,48 +217,15 @@
                     </a>
                 </div>
 
-                <?php if($latestResults->isEmpty()): ?>
+                <?php if($latestEventPrograms->isEmpty()): ?>
                     <div class="fest-card p-4 text-center text-muted">
                         No results have been officially published yet.
                     </div>
                 <?php else: ?>
                     <div class="row g-3">
-                        <?php $__currentLoopData = $latestResults; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $res): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <div class="col-6 col-md-6 col-lg-3 result-card-col">
-                                <div class="fest-card p-3 h-100 position-relative d-flex flex-column">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span
-                                            class="badge bg-light text-dark border small"><?php echo e($res->program->section->name); ?></span>
-                                        <span class="<?php echo e($res->getPositionBadgeClass()); ?> rounded-pill px-2 py-1 fs-xs fw-bold">
-                                            <?php echo e($res->getPositionLabel()); ?>
-
-                                        </span>
-                                    </div>
-                                    <h6 class="fw-bold text-dark mb-1 text-truncate" style="font-size: clamp(0.8rem, 2.5vw, 1rem);"
-                                        title="<?php echo e($res->program->name); ?>">
-                                        <?php echo e($res->program->name); ?>
-
-                                    </h6>
-                                    <p class="text-muted fs-xs mb-2 text-truncate">
-                                        <?php echo e($res->program->category->name); ?>
-
-                                    </p>
-                                    <div class="d-flex align-items-center justify-content-between border-top pt-2 mt-auto">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span
-                                                style="width: 10px; height: 10px; border-radius: 50%; background-color: <?php echo e($res->group->color); ?>;"></span>
-                                            <span class="fw-bold small text-truncate"
-                                                style="max-width: 100px;"><?php echo e($res->group->name); ?></span>
-                                        </div>
-                                        <span class="badge bg-crimson-subtle border border-danger-subtle fw-bold">
-                                            +<?php echo e($res->marks); ?> Pts
-                                        </span>
-                                    </div>
-                                    <div class="text-muted fs-xs mt-1 text-truncate">
-                                        <i class="bi bi-person me-1"></i><?php echo e($res->participant_name); ?>
-
-                                    </div>
-                                </div>
+                        <?php $__currentLoopData = $latestEventPrograms; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prog): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <div class="col-12 col-md-6 col-lg-4 result-card-col">
+                                <?php echo $__env->make('partials.event_result_card', ['prog' => $prog], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                             </div>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </div>

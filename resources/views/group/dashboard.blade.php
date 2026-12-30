@@ -155,56 +155,26 @@
                             View All ({{ $myResults->count() }})
                         </a>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="ps-4">Program</th>
-                                        <th>Category</th>
-                                        <th>Participant</th>
-                                        <th>Prize</th>
-                                        <th class="text-end pe-4">Points</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($myResults->take(6) as $res)
-                                        <tr>
-                                            <td class="ps-4 py-3">
-                                                <div class="fw-bold text-dark">{{ $res->program->name ?? '' }}</div>
-                                                <span
-                                                    class="badge bg-light text-secondary border font-monospace">{{ $res->program->code ?? '' }}</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                                    {{ $res->program->category->name ?? '' }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="fw-semibold text-dark">{{ $res->participant_name }}</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge {{ $res->getPositionBadgeClass() }} px-3 py-1">
-                                                    {{ $res->getPositionLabel() }}
-                                                </span>
-                                            </td>
-                                            <td class="text-end pe-4">
-                                                <span class="badge bg-success fs-6">+{{ $res->marks }} pts</span>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" class="text-center py-5 text-muted">
-                                                <i class="bi bi-hourglass-split display-5 d-block text-secondary mb-2"></i>
-                                                <p class="mb-1 fw-bold">No published awards yet</p>
-                                                <small>Results will appear here as soon as competition outcomes are published by
-                                                    administrators.</small>
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+                    <div class="card-body p-3">
+                        @if($myEventPrograms->isEmpty())
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-hourglass-split display-5 d-block text-secondary mb-2"></i>
+                                <p class="mb-1 fw-bold">No published awards yet</p>
+                                <small>Results will appear here as soon as competition outcomes are published by
+                                    administrators.</small>
+                            </div>
+                        @else
+                            <div class="row g-3">
+                                @foreach($myEventPrograms as $prog)
+                                    <div class="col-12">
+                                        @include('partials.event_result_card', [
+                                            'prog' => $prog,
+                                            'highlightGroupId' => $group->id,
+                                        ])
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

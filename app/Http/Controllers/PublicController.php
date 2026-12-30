@@ -38,11 +38,18 @@ class PublicController extends Controller
         // Individual Score Leaderboard
         $individualRankings = Result::getIndividualLeaderboard();
 
-        // Recent Published Results
-        $latestResults = Result::with(['program.category', 'program.section', 'group'])
-            ->where('is_published', true)
-            ->latest('published_at')
-            ->take(8)
+        // Recent Published Results grouped by Event (1st, 2nd, 3rd together per event)
+        $latestEventPrograms = Program::with([
+            'section',
+            'category',
+            'publishedResults' => fn ($rq) => $rq->with(['group', 'member'])
+                ->orderByRaw("CASE position WHEN 'first' THEN 1 WHEN 'second' THEN 2 WHEN 'third' THEN 3 ELSE 4 END")
+                ->orderBy('id'),
+        ])
+            ->whereHas('publishedResults')
+            ->withMax('publishedResults', 'published_at')
+            ->orderByDesc('published_results_max_published_at')
+            ->take(6)
             ->get();
 
         // Counts
@@ -62,7 +69,7 @@ class PublicController extends Controller
             'bakalooriyyaRankings',
             'sanaviyyaRankings',
             'individualRankings',
-            'latestResults',
+            'latestEventPrograms',
             'totalPrograms',
             'completedPrograms',
             'totalGroups'
@@ -70,7 +77,7 @@ class PublicController extends Controller
     }
 
     /**
-     * All Published Results with Search & Filter
+     * All Published Results Grouped by Event (1st, 2nd, 3rd in same card)
      */
     public function results(Request $request)
     {
@@ -79,32 +86,41 @@ class PublicController extends Controller
         $categories = Category::all();
         $groups = Group::where('status', 'active')->get();
 
-        $query = Result::with(['program.category', 'program.section', 'group'])
-            ->where('is_published', true);
+        $programQuery = Program::with([
+            'section',
+            'category',
+            'publishedResults' => fn ($rq) => $rq->with(['group', 'member'])
+                ->orderByRaw("CASE position WHEN 'first' THEN 1 WHEN 'second' THEN 2 WHEN 'third' THEN 3 ELSE 4 END")
+                ->orderBy('id'),
+        ])->whereHas('publishedResults', function ($rq) use ($request) {
+            if ($request->filled('group_id')) {
+                $rq->where('group_id', $request->group_id);
+            }
+        });
 
         if ($request->filled('section_id')) {
-            $query->whereHas('program', fn($q) => $q->where('section_id', $request->section_id));
+            $programQuery->where('section_id', $request->section_id);
         }
 
         if ($request->filled('category_id')) {
-            $query->whereHas('program', fn($q) => $q->where('category_id', $request->category_id));
-        }
-
-        if ($request->filled('group_id')) {
-            $query->where('group_id', $request->group_id);
+            $programQuery->where('category_id', $request->category_id);
         }
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('participant_name', 'like', "%{$search}%")
-                    ->orWhereHas('program', fn($pq) => $pq->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
+            $programQuery->where(function ($pq) use ($search) {
+                $pq->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%")
+                    ->orWhereHas('publishedResults', fn ($rq) => $rq->where('participant_name', 'like', "%{$search}%"));
             });
         }
 
-        $results = $query->latest('published_at')->paginate(15)->withQueryString();
+        $eventPrograms = $programQuery->withMax('publishedResults', 'published_at')
+            ->orderByDesc('published_results_max_published_at')
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('public.results', compact('festName', 'sections', 'categories', 'groups', 'results'));
+        return view('public.results', compact('festName', 'sections', 'categories', 'groups', 'eventPrograms'));
     }
 
     /**
@@ -339,10 +355,17 @@ class PublicController extends Controller
         $sanaviyyaRankings = $this->attachPointDifferences($this->calculateGroupRankings('Sanaviyya Ulya'));
         $individualRankings = Result::getIndividualLeaderboard(null, 10);
 
-        $latestResults = Result::with(['program.category', 'program.section', 'group'])
-            ->where('is_published', true)
-            ->latest('published_at')
-            ->take(8)
+        $latestEventPrograms = Program::with([
+            'section',
+            'category',
+            'publishedResults' => fn ($rq) => $rq->with(['group', 'member'])
+                ->orderByRaw("CASE position WHEN 'first' THEN 1 WHEN 'second' THEN 2 WHEN 'third' THEN 3 ELSE 4 END")
+                ->orderBy('id'),
+        ])
+            ->whereHas('publishedResults')
+            ->withMax('publishedResults', 'published_at')
+            ->orderByDesc('published_results_max_published_at')
+            ->take(5)
             ->get();
 
         // Global fest metrics
@@ -364,7 +387,7 @@ class PublicController extends Controller
             'bakalooriyyaRankings',
             'sanaviyyaRankings',
             'individualRankings',
-            'latestResults',
+            'latestEventPrograms',
             'totalPrograms',
             'completedPrograms',
             'stageProgramsCount',

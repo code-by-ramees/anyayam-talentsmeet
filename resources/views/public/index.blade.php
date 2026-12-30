@@ -218,44 +218,15 @@
                     </a>
                 </div>
 
-                @if($latestResults->isEmpty())
+                @if($latestEventPrograms->isEmpty())
                     <div class="fest-card p-4 text-center text-muted">
                         No results have been officially published yet.
                     </div>
                 @else
                     <div class="row g-3">
-                        @foreach($latestResults as $res)
-                            <div class="col-6 col-md-6 col-lg-3 result-card-col">
-                                <div class="fest-card p-3 h-100 position-relative d-flex flex-column">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span
-                                            class="badge bg-light text-dark border small">{{ $res->program->section->name }}</span>
-                                        <span class="{{ $res->getPositionBadgeClass() }} rounded-pill px-2 py-1 fs-xs fw-bold">
-                                            {{ $res->getPositionLabel() }}
-                                        </span>
-                                    </div>
-                                    <h6 class="fw-bold text-dark mb-1 text-truncate" style="font-size: clamp(0.8rem, 2.5vw, 1rem);"
-                                        title="{{ $res->program->name }}">
-                                        {{ $res->program->name }}
-                                    </h6>
-                                    <p class="text-muted fs-xs mb-2 text-truncate">
-                                        {{ $res->program->category->name }}
-                                    </p>
-                                    <div class="d-flex align-items-center justify-content-between border-top pt-2 mt-auto">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span
-                                                style="width: 10px; height: 10px; border-radius: 50%; background-color: {{ $res->group->color }};"></span>
-                                            <span class="fw-bold small text-truncate"
-                                                style="max-width: 100px;">{{ $res->group->name }}</span>
-                                        </div>
-                                        <span class="badge bg-crimson-subtle border border-danger-subtle fw-bold">
-                                            +{{ $res->marks }} Pts
-                                        </span>
-                                    </div>
-                                    <div class="text-muted fs-xs mt-1 text-truncate">
-                                        <i class="bi bi-person me-1"></i>{{ $res->participant_name }}
-                                    </div>
-                                </div>
+                        @foreach($latestEventPrograms as $prog)
+                            <div class="col-12 col-md-6 col-lg-4 result-card-col">
+                                @include('partials.event_result_card', ['prog' => $prog])
                             </div>
                         @endforeach
                     </div>
