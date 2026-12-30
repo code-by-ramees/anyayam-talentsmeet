@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [PublicController::class, 'index'])->name('public.index');
+Route::get('/live-scoreboard', [PublicController::class, 'liveScoreboard'])->name('public.live-scoreboard');
+Route::get('/api/live-scoreboard', [PublicController::class, 'liveScoreboardApi'])->name('api.live-scoreboard');
+Route::get('/api/live-scoreboard/search', [PublicController::class, 'liveScoreboardSearchApi'])->name('api.live-scoreboard.search');
 Route::get('/results', [PublicController::class, 'results'])->name('public.results');
 Route::get('/rankings', [PublicController::class, 'rankings'])->name('public.rankings');
 Route::get('/leaderboard-analytics', [PublicController::class, 'leaderboardAnalytics'])->name('public.leaderboard-analytics');

@@ -470,6 +470,12 @@
                             <i class="bi bi-calendar-event me-1"></i> Programs Schedule
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 fw-bold <?php echo e(request()->routeIs('public.live-scoreboard') ? 'text-crimson active' : 'text-secondary'); ?>"
+                            href="<?php echo e(route('public.live-scoreboard')); ?>" target="_blank">
+                            <i class="bi bi-display me-1 text-crimson"></i> TV Scoreboard
+                        </a>
+                    </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 flex-wrap">
