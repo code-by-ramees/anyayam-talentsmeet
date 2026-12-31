@@ -448,7 +448,7 @@ class PublicController extends Controller
      */
     public function liveScoreboard()
     {
-        $payload = $this->buildLiveScoreboardPayload(10, 10);
+        $payload = $this->buildLiveScoreboardPayload(10, 6);
 
         return view('public.live-scoreboard', [
             'initialData' => $payload,
@@ -461,7 +461,7 @@ class PublicController extends Controller
     public function liveScoreboardApi(Request $request)
     {
         $recentLimit = max(1, min((int) $request->input('recent_limit', 10), 25));
-        $topStars = max(1, min((int) $request->input('top_stars', 10), 25));
+        $topStars = max(1, min((int) $request->input('top_stars', 6), 25));
 
         $payload = $this->buildLiveScoreboardPayload($recentLimit, $topStars);
 
@@ -827,18 +827,37 @@ class PublicController extends Controller
             ->values()
             ->all();
 
-        $totalPrograms = Program::count();
-        $completedPrograms = Program::where('status', 'completed')->count();
+        $allPrograms = Program::select('id', 'section_id', 'stage_type', 'status')->get();
+        $totalPrograms = $allPrograms->count();
+        $stageEventsCount = $allPrograms->where('stage_type', 'stage')->count();
+        $nonStageEventsCount = $allPrograms->where('stage_type', 'non_stage')->count();
+        $completedPrograms = $allPrograms->where('status', 'completed')->count();
+        $publishedEventsCount = Program::whereHas('publishedResults')->count();
         $publishedResultsCount = Result::where('is_published', true)->count();
         $totalPointsAwarded = (int) Result::where('is_published', true)->sum('marks');
+
+        $allSections = Section::where('status', true)->orderBy('id')->get();
+        $sectionEventCounts = $allSections->map(function ($sec) use ($allPrograms) {
+            $secProgs = $allPrograms->where('section_id', $sec->id);
+            return [
+                'id' => $sec->id,
+                'name' => $sec->name,
+                'code' => $sec->code ?? strtoupper(substr($sec->name, 0, 3)),
+                'total' => $secProgs->count(),
+                'stage_count' => $secProgs->where('stage_type', 'stage')->count(),
+                'non_stage_count' => $secProgs->where('stage_type', 'non_stage')->count(),
+            ];
+        })->values()->all();
 
         $hashSource = json_encode([
             'overall' => $overallRankings,
             'sections' => $sectionTabs,
             'individuals' => $individualLeaders,
             'latest' => $latestEvents,
+            'published_events' => $publishedEventsCount,
             'published' => $publishedResultsCount,
             'completed' => $completedPrograms,
+            'section_counts' => $sectionEventCounts,
         ]);
 
         return [
@@ -848,12 +867,16 @@ class PublicController extends Controller
                 'tagline' => $tagline,
                 'theme_title' => $themeTitle,
                 'total_programs' => $totalPrograms,
+                'stage_events_count' => $stageEventsCount,
+                'non_stage_events_count' => $nonStageEventsCount,
+                'section_event_counts' => $sectionEventCounts,
                 'completed_programs' => $completedPrograms,
+                'published_events_count' => $publishedEventsCount,
                 'published_results_count' => $publishedResultsCount,
                 'total_points_awarded' => $totalPointsAwarded,
                 'active_groups_count' => count($overallRankings),
-                'updated_at' => now()->toIso8601String(),
-                'updated_at_human' => now()->format('h:i:s A'),
+                'updated_at' => now('Asia/Kolkata')->toIso8601String(),
+                'updated_at_human' => now('Asia/Kolkata')->format('h:i:s A'),
                 'data_hash' => sha1($hashSource ?: ''),
             ],
             'overall_rankings' => $overallRankings,

@@ -12,7 +12,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Manjari:wght@400;700&display=swap"
+        rel="stylesheet">
 
     <style>
         :root {
@@ -64,9 +66,17 @@
         }
 
         @keyframes livePulse {
-            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); }
-            70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
+            }
+
+            70% {
+                box-shadow: 0 0 0 9px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
         }
 
         .kpi-chip {
@@ -143,7 +153,7 @@
             gap: 0.5rem;
         }
 
-        .mention-chip + .mention-chip {
+        .mention-chip+.mention-chip {
             margin-top: 0.3rem;
         }
 
@@ -180,7 +190,7 @@
             letter-spacing: 0.4px;
         }
 
-        .rank-table-card .table > :not(caption)>*>* {
+        .rank-table-card .table> :not(caption)>*>* {
             padding: 0.92rem 0.85rem;
             vertical-align: middle;
         }
@@ -194,8 +204,13 @@
         }
 
         @keyframes rowFlash {
-            0% { background-color: rgba(250, 204, 21, 0.35); }
-            100% { background-color: transparent; }
+            0% {
+                background-color: rgba(250, 204, 21, 0.35);
+            }
+
+            100% {
+                background-color: transparent;
+            }
         }
 
         .fest-score-text {
@@ -264,12 +279,21 @@
         }
 
         .ticker-track {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 2.25rem;
             padding-left: 100%;
             animation: tickerScroll 40s linear infinite;
-            font-size: 0.86rem;
+            font-size: 0.88rem;
             font-weight: 600;
+            letter-spacing: 0.2px;
             color: #e2e8f0;
+        }
+
+        .ticker-sep {
+            color: #facc15;
+            margin: 0 0.75rem;
+            font-size: 0.8rem;
         }
 
         .ticker-wrap:hover .ticker-track {
@@ -277,8 +301,13 @@
         }
 
         @keyframes tickerScroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-100%); }
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
         }
 
         .poll-progress-line {
@@ -298,7 +327,9 @@
 
 <body>
     <div class="top-identity-line"></div>
-    <div class="poll-progress-line"><div id="pollProgressFill" class="poll-progress-fill"></div></div>
+    <div class="poll-progress-line">
+        <div id="pollProgressFill" class="poll-progress-fill"></div>
+    </div>
 
     <!-- Top Broadcast Header -->
     <header class="container-fluid px-3 px-lg-4 pt-3 pb-3">
@@ -307,7 +338,8 @@
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-circle bg-white d-flex align-items-center justify-content-center shadow"
                     style="width: 52px; height: 52px; padding: 6px; border: 2px solid rgba(250,204,21,0.5);">
-                    <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Fest Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    <img src="<?php echo e(asset('images/logo.png')); ?>" alt="Fest Logo"
+                        style="max-width: 100%; max-height: 100%; object-fit: contain;">
                 </div>
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -336,8 +368,7 @@
                 <div class="search-wrap">
                     <div class="search-shell">
                         <i class="bi bi-search text-warning"></i>
-                        <input type="text" id="scoreboardSearchInput"
-                            placeholder="Type event name or chest number..."
+                        <input type="text" id="scoreboardSearchInput" placeholder="Type event name or chest number..."
                             autocomplete="off" aria-label="Search event name or chest number">
                     </div>
                     <div id="eventMentionsBox" class="event-mentions-dropdown d-none"></div>
@@ -347,16 +378,57 @@
             <!-- Live Stats & Clock -->
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="kpi-chip text-center">
-                    <div class="text-white-50" style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px;">Results Out</div>
+                    <div class="text-white-50"
+                        style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px;">Published Results
+                    </div>
                     <div class="fw-extrabold fs-6 text-warning" id="kpiResults">
-                        <?php echo e($initialData['meta']['published_results_count']); ?>
+                        <?php echo e($initialData['meta']['published_events_count'] ?? $initialData['meta']['published_results_count']); ?>
 
                     </div>
                 </div>
                 <div class="kpi-chip text-end">
-                    <div class="text-white-50" style="font-size: 0.65rem;">API SYNC: <span id="syncStatusText" class="text-success fw-bold">LIVE</span></div>
-                    <div class="fw-bold font-monospace small" id="lastSyncedClock"><?php echo e($initialData['meta']['updated_at_human']); ?></div>
+                    <div class="text-white-50" style="font-size: 0.65rem;">LIVE TIME &bull; <span id="syncStatusText"
+                            class="text-success fw-bold">LIVE</span></div>
+                    <div class="fw-bold font-monospace small" id="lastSyncedClock">
+                        <?php echo e($initialData['meta']['updated_at_human']); ?>
+
+                    </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Total Events Summary Strip (Stage & Off-Stage across Sections) -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2 pt-2 border-top border-white border-opacity-10"
+            id="topEventsSummaryStrip">
+            <div class="kpi-chip py-1 px-3 d-flex align-items-center gap-2"
+                style="background: rgba(155, 17, 30, 0.2); border-color: rgba(250, 204, 21, 0.28);">
+                <span class="text-warning fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.4px;">
+                    <i class="bi bi-calendar2-event me-1"></i>Total Events:
+                </span>
+                <span class="fw-extrabold text-white small"
+                    id="kpiTotalPrograms"><?php echo e($initialData['meta']['total_programs']); ?></span>
+                <span class="text-white-50" style="font-size: 0.72rem;">|</span>
+                <span class="badge bg-danger bg-opacity-50 text-white" style="font-size: 0.7rem;">
+                    Stage: <strong id="kpiStageCount"><?php echo e($initialData['meta']['stage_events_count'] ?? 0); ?></strong>
+                </span>
+                <span class="badge bg-dark border border-secondary text-white-50" style="font-size: 0.7rem;">
+                    Off-Stage: <strong class="text-white"
+                        id="kpiOffStageCount"><?php echo e($initialData['meta']['non_stage_events_count'] ?? 0); ?></strong>
+                </span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2" id="sectionEventCountsBar">
+                <?php $__currentLoopData = ($initialData['meta']['section_event_counts'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sec): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <div class="kpi-chip py-1 px-3 d-flex align-items-center gap-2">
+                        <span class="fw-bold text-white" style="font-size: 0.75rem;"><?php echo e($sec['name']); ?></span>
+                        <span class="badge bg-white bg-opacity-10 text-warning" style="font-size: 0.68rem;">Total
+                            <?php echo e($sec['total']); ?></span>
+                        <span class="text-white-50" style="font-size: 0.72rem;">
+                            Stage <strong class="text-white"><?php echo e($sec['stage_count']); ?></strong> &bull;
+                            Off-Stage <strong class="text-white"><?php echo e($sec['non_stage_count']); ?></strong>
+                        </span>
+                    </div>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
             </div>
         </div>
     </header>
@@ -366,7 +438,8 @@
         <!-- Dynamic Lookup Panel (Event Results OR Stage Programs by Chest Number) -->
         <div id="searchLookupPanel" class="board-panel p-3 p-lg-4 mb-3 d-none"
             style="border-color: rgba(250, 204, 21, 0.45); background: rgba(15, 7, 12, 0.9);">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-white border-opacity-10">
+            <div
+                class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-white border-opacity-10">
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-warning text-dark fw-extrabold px-2 py-1" id="searchModeBadge">
                         <i class="bi bi-search me-1"></i> SEARCH
@@ -377,11 +450,12 @@
             <div id="searchLookupBody"></div>
         </div>
 
-        <div class="row g-3 h-100">
-            <!-- Left: Live Leaderboard Table (Switch sections with Left/Right Arrows) -->
-            <div class="col-lg-8 d-flex flex-column">
-                <div class="rank-table-card flex-grow-1 d-flex flex-column">
-                    <div class="px-3 px-md-4 py-3 rank-table-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="row g-3 align-items-start">
+            <!-- Left: Live Leaderboard Table + Latest Published Results Underneath -->
+            <div class="col-lg-8 d-flex flex-column gap-3">
+                <div class="rank-table-card d-flex flex-column">
+                    <div
+                        class="px-3 px-md-4 py-3 rank-table-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <span class="arrow-indicator" title="Left Arrow"><i class="bi bi-chevron-left"></i></span>
                             <h2 class="h5 fw-bold mb-0 text-white" id="boardHeading">Overall Festival Rankings</h2>
@@ -390,38 +464,39 @@
                                 style="background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);">
                             </span>
                         </div>
-                        <span class="badge bg-dark border border-secondary text-white-50 px-3 py-1" id="groupCountBadge">0 Groups</span>
+                        <span class="badge bg-dark border border-secondary text-white-50 px-3 py-1"
+                            id="groupCountBadge">0 Groups</span>
                     </div>
 
-                    <div id="rankingsList" class="flex-grow-1"></div>
+                    <div id="rankingsList"></div>
                 </div>
-            </div>
 
-            <!-- Right: Top Best Scores + Latest Published Results -->
-            <div class="col-lg-4 d-flex flex-column gap-3">
-                <!-- Top Best Scores -->
+                <!-- Latest Published Results (directly under Leaderboard) -->
                 <div class="board-panel p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h5 class="fw-bold mb-0 text-white fs-6">
-                            <i class="bi bi-star-fill text-warning me-2"></i>Top Best Scores
-                        </h5>
-                        <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 rounded-pill">
-                            INDIVIDUAL BEST
-                        </span>
-                    </div>
-                    <div id="sectionTopChips" class="d-flex flex-wrap gap-1 mb-2"></div>
-                    <div id="individualStarsList" class="d-flex flex-column gap-2"></div>
-                </div>
-
-                <!-- Latest Published Results -->
-                <div class="board-panel p-3 flex-grow-1">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="fw-bold mb-0 text-white fs-6">
                             <i class="bi bi-megaphone-fill text-warning me-2"></i>Latest Published Results
                         </h5>
                         <span class="badge bg-danger bg-opacity-75 rounded-pill">LIVE FEED</span>
                     </div>
-                    <div id="latestResultsFeed" class="d-flex flex-column gap-2"></div>
+                    <div id="latestResultsFeed" class="row g-2"></div>
+                </div>
+            </div>
+
+            <!-- Right: Top Best Scores -->
+            <div class="col-lg-4 d-flex flex-column gap-3">
+                <div class="board-panel p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0 text-white fs-6">
+                            <i class="bi bi-star-fill text-warning me-2"></i>Top Best Scores
+                        </h5>
+                        <span
+                            class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 rounded-pill">
+                            INDIVIDUAL BEST
+                        </span>
+                    </div>
+                    <div id="sectionTopChips" class="d-flex flex-wrap gap-1 mb-2"></div>
+                    <div id="individualStarsList" class="d-flex flex-column gap-2"></div>
                 </div>
             </div>
         </div>
@@ -621,7 +696,7 @@
                     </span>
                 `).join('');
 
-                const stars = boardData.individual_leaders || [];
+                const stars = (boardData.individual_leaders || []).slice(0, 6);
                 if (!stars.length) {
                     individualStarsList.innerHTML = `<div class="text-white-50 small py-3 text-center">Individual top scores will appear after individual results are published.</div>`;
                 } else {
@@ -683,7 +758,7 @@
 
                 const latest = boardData.latest_results || [];
                 if (!latest.length) {
-                    latestResultsFeed.innerHTML = `<div class="text-white-50 small py-3 text-center">No published results yet.</div>`;
+                    latestResultsFeed.innerHTML = `<div class="col-12 text-white-50 small py-3 text-center">No published results yet.</div>`;
                 } else {
                     latestResultsFeed.innerHTML = latest.slice(0, 4).map(ev => {
                         const winnersHtml = (ev.winners || []).map(w => `
@@ -704,49 +779,88 @@
                         `).join('');
 
                         return `
-                            <div class="event-feed-card">
-                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                    <div>
-                                        <div class="fw-bold text-white small">${escapeHtml(ev.program_name)}</div>
-                                        <div class="text-white-50" style="font-size: 0.7rem;">${escapeHtml(ev.section_name)} &bull; ${escapeHtml(ev.published_at_human)}</div>
+                            <div class="col-md-6">
+                                <div class="event-feed-card h-100">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                        <div>
+                                            <div class="fw-bold text-white small">${escapeHtml(ev.program_name)}</div>
+                                            <div class="text-white-50" style="font-size: 0.7rem;">${escapeHtml(ev.section_name)} &bull; ${escapeHtml(ev.published_at_human)}</div>
+                                        </div>
+                                        <span class="badge bg-dark border border-secondary text-white-50" style="font-size:0.65rem;">${escapeHtml(ev.type.toUpperCase())}</span>
                                     </div>
-                                    <span class="badge bg-dark border border-secondary text-white-50" style="font-size:0.65rem;">${escapeHtml(ev.type.toUpperCase())}</span>
+                                    ${winnersHtml}
                                 </div>
-                                ${winnersHtml}
                             </div>
                         `;
                     }).join('');
                 }
             }
 
+            function formatLiveIstTime() {
+                try {
+                    return new Date().toLocaleTimeString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: true
+                    }).toUpperCase();
+                } catch (e) {
+                    return boardData?.meta?.updated_at_human || '';
+                }
+            }
+
             function renderHeaderAndTicker() {
                 const m = boardData.meta || {};
-                document.getElementById('kpiResults').textContent = m.published_results_count ?? 0;
-                lastSyncedClock.textContent = m.updated_at_human || '';
+                document.getElementById('kpiResults').textContent = m.published_events_count ?? m.published_results_count ?? 0;
+                document.getElementById('kpiTotalPrograms').textContent = m.total_programs ?? 0;
+                document.getElementById('kpiStageCount').textContent = m.stage_events_count ?? 0;
+                document.getElementById('kpiOffStageCount').textContent = m.non_stage_events_count ?? 0;
+
+                const secCountsBar = document.getElementById('sectionEventCountsBar');
+                if (secCountsBar && Array.isArray(m.section_event_counts)) {
+                    secCountsBar.innerHTML = m.section_event_counts.map(sec => `
+                        <div class="kpi-chip py-1 px-3 d-flex align-items-center gap-2">
+                            <span class="fw-bold text-white" style="font-size: 0.75rem;">${escapeHtml(sec.name)}</span>
+                            <span class="badge bg-white bg-opacity-10 text-warning" style="font-size: 0.68rem;">Total ${sec.total}</span>
+                            <span class="text-white-50" style="font-size: 0.72rem;">
+                                Stage <strong class="text-white">${sec.stage_count}</strong> &bull;
+                                Off-Stage <strong class="text-white">${sec.non_stage_count}</strong>
+                            </span>
+                        </div>
+                    `).join('');
+                }
+
+                lastSyncedClock.textContent = formatLiveIstTime();
 
                 const rows = boardData.overall_rankings || [];
-                const standingsSummary = rows
-                    .map((r, idx) => {
-                        const gap = idx === 0 && rows.length > 1 && r.lead_over_second > 0
-                            ? ` (+${r.lead_over_second} lead)`
-                            : (idx > 0 && r.diff_from_leader > 0 ? ` (-${r.diff_from_leader})` : '');
-                        return `#${r.rank} ${r.group.name}: ${r.total_marks} pts${gap}`;
-                    })
-                    .join('   •   ');
+                const tickerItems = [];
+
+                rows.forEach((r, idx) => {
+                    const gap = idx === 0 && rows.length > 1 && r.lead_over_second > 0
+                        ? ` (+${r.lead_over_second} lead)`
+                        : (idx > 0 && r.diff_from_leader > 0 ? ` (-${r.diff_from_leader})` : '');
+                    tickerItems.push(`<span>#${r.rank} ${escapeHtml(r.group.name)}: <strong class="text-warning">${r.total_marks} pts</strong>${escapeHtml(gap)}</span>`);
+                });
 
                 const topBest = (boardData.individual_leaders || [])[0];
-                const bestSummary = topBest ? `Top Score: ${topBest.name} (${topBest.total_marks} pts)` : '';
+                if (topBest) {
+                    tickerItems.push(`<span><i class="bi bi-star-fill text-warning me-1"></i> Top Score: <strong>${escapeHtml(topBest.name)}</strong> (${topBest.total_marks} pts)</span>`);
+                }
 
-                const resultsSummary = (boardData.latest_results || []).slice(0, 3)
-                    .map(ev => {
-                        const first = (ev.winners || []).find(w => w.position === 'first');
-                        return first ? `${ev.program_name}: 1st ${first.participant_name} (${first.group_name})` : ev.program_name;
-                    })
-                    .join('   •   ');
+                (boardData.latest_results || []).slice(0, 3).forEach(ev => {
+                    const first = (ev.winners || []).find(w => w.position === 'first');
+                    const text = first
+                        ? `${escapeHtml(ev.program_name)}: <span class="text-warning">1st</span> ${escapeHtml(first.participant_name)} (${escapeHtml(first.group_name)})`
+                        : escapeHtml(ev.program_name);
+                    tickerItems.push(`<span>${text}</span>`);
+                });
 
-                tickerTrack.textContent = [standingsSummary, bestSummary, resultsSummary, `Last Synced: ${m.updated_at_human}`]
-                    .filter(Boolean)
-                    .join('     ★     ');
+                if (m.updated_at_human) {
+                    tickerItems.push(`<span class="text-white-50">Last Synced: ${escapeHtml(m.updated_at_human)}</span>`);
+                }
+
+                tickerTrack.innerHTML = tickerItems.join('<span class="ticker-sep">&bull;</span>');
             }
 
             function renderSearchLookup(payload) {
@@ -885,9 +999,9 @@
                 searchLookupBody.innerHTML = `
                     <div class="row g-2">
                         ${events.map(ev => {
-                            const winners = ev.winners || [];
-                            const winnersHtml = winners.length
-                                ? winners.map(w => `
+                    const winners = ev.winners || [];
+                    const winnersHtml = winners.length
+                        ? winners.map(w => `
                                     <div class="d-flex align-items-center justify-content-between small py-1 border-top border-white border-opacity-10">
                                         <div class="d-flex align-items-center gap-2 min-w-0">
                                             <span class="badge ${w.position === 'first' ? 'bg-warning text-dark' : (w.position === 'second' ? 'bg-secondary' : 'bg-danger-subtle text-danger')}" style="min-width: 36px;">
@@ -906,9 +1020,9 @@
                                         </div>
                                     </div>
                                 `).join('')
-                                : `<div class="small text-warning py-2 border-top border-white border-opacity-10"><i class="bi bi-hourglass-split me-1"></i>Result Pending</div>`;
+                        : `<div class="small text-warning py-2 border-top border-white border-opacity-10"><i class="bi bi-hourglass-split me-1"></i>Result Pending</div>`;
 
-                            return `
+                    return `
                                 <div class="col-md-6 col-xl-4">
                                     <div class="event-feed-card h-100">
                                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
@@ -919,13 +1033,13 @@
                                                 </div>
                                             </div>
                                             ${ev.has_results
-                                                ? '<span class="badge bg-success rounded-pill" style="font-size:0.65rem;">PUBLISHED</span>'
-                                                : '<span class="badge bg-secondary rounded-pill" style="font-size:0.65rem;">PENDING</span>'}
+                            ? '<span class="badge bg-success rounded-pill" style="font-size:0.65rem;">PUBLISHED</span>'
+                            : '<span class="badge bg-secondary rounded-pill" style="font-size:0.65rem;">PENDING</span>'}
                                         </div>
                                         ${winnersHtml}
                                     </div>
                                 </div>`;
-                        }).join('')}
+                }).join('')}
                     </div>
                 `;
             }
@@ -1061,6 +1175,9 @@
 
             setInterval(syncScoreboard, pollMs);
             setInterval(() => {
+                lastSyncedClock.textContent = formatLiveIstTime();
+            }, 1000);
+            setInterval(() => {
                 const remaining = Math.max(0, nextPollAt - Date.now());
                 const pct = Math.min(100, Math.max(0, ((pollMs - remaining) / pollMs) * 100));
                 pollProgressFill.style.width = pct + '%';
@@ -1071,5 +1188,4 @@
     </script>
 </body>
 
-</html>
-<?php /**PATH D:\Laravel Project\college-fest\resources\views/public/live-scoreboard.blade.php ENDPATH**/ ?>
+</html><?php /**PATH D:\Laravel Project\college-fest\resources\views/public/live-scoreboard.blade.php ENDPATH**/ ?>
