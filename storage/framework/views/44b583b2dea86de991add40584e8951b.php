@@ -27,6 +27,12 @@
                     <?php endif; ?>
                 </form>
 
+                <a href="<?php echo e(route('admin.registrations.program-form-pdf', ['section_id' => request('section_id'), 'stage_type' => request('stage_type', 'stage'), 'group_id' => request('group_id'), 'program_id' => request('program_id')])); ?>"
+                    target="_blank"
+                    class="btn btn-outline-danger shadow-sm rounded-pill px-3 py-2 fw-semibold">
+                    <i class="bi bi-file-earmark-text-fill me-1"></i> Call Sheet Form PDF
+                </a>
+
                 <a href="<?php echo e(route('admin.registrations.matrix-pdf', ['group_id' => request('group_id'), 'stage_type' => request('stage_type', 'stage'), 'section_id' => request('section_id')])); ?>"
                     target="_blank"
                     class="btn btn-outline-dark shadow-sm rounded-pill px-3 py-2 fw-semibold">

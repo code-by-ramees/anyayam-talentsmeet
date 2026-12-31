@@ -111,6 +111,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/registrations/create', [RegistrationController::class, 'create'])->name('registrations.create');
         Route::post('/registrations', [RegistrationController::class, 'store'])->name('registrations.store');
         Route::get('/registrations/matrix-pdf', [RegistrationController::class, 'matrixPdf'])->name('registrations.matrix-pdf');
+        Route::get('/registrations/program-form-pdf', [RegistrationController::class, 'programFormPdf'])->name('registrations.program-form-pdf');
         Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
         Route::post('/registrations/toggle-status', [RegistrationController::class, 'toggleStatus'])->name('registrations.toggle-status');
         Route::get('/registrations/eligible-members', [RegistrationController::class, 'getEligibleMembers'])->name('registrations.eligible-members');

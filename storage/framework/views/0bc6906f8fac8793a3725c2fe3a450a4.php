@@ -767,7 +767,10 @@
                                     <span class="badge ${w.position === 'first' ? 'bg-warning text-dark' : (w.position === 'second' ? 'bg-secondary' : 'bg-danger-subtle text-danger')}" style="min-width: 36px;">
                                         ${escapeHtml(w.position_label)}
                                     </span>
-                                    <span class="text-white fw-semibold text-truncate">${escapeHtml(w.participant_name)}</span>
+                                    <span class="text-white fw-semibold text-truncate">
+                                        ${escapeHtml(w.participant_name)}
+                                        ${w.chest_number ? `<span class="badge bg-dark border border-secondary text-warning font-monospace ms-1" style="font-size:0.68rem;">#${escapeHtml(w.chest_number)}</span>` : ''}
+                                    </span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                     <span class="badge rounded-pill" style="background:${escapeHtml(w.group_color)}; color:#fff; font-size:0.68rem;">
@@ -850,8 +853,9 @@
 
                 (boardData.latest_results || []).slice(0, 3).forEach(ev => {
                     const first = (ev.winners || []).find(w => w.position === 'first');
+                    const chestText = first && first.chest_number ? ` (#${escapeHtml(first.chest_number)})` : '';
                     const text = first
-                        ? `${escapeHtml(ev.program_name)}: <span class="text-warning">1st</span> ${escapeHtml(first.participant_name)} (${escapeHtml(first.group_name)})`
+                        ? `${escapeHtml(ev.program_name)}: <span class="text-warning">1st</span> ${escapeHtml(first.participant_name)}${chestText} (${escapeHtml(first.group_name)})`
                         : escapeHtml(ev.program_name);
                     tickerItems.push(`<span>${text}</span>`);
                 });

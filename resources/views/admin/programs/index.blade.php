@@ -9,9 +9,16 @@
             <h2 class="h4 fw-bold mb-1">Competition Programs</h2>
             <p class="text-muted small mb-0">Create and manage festival competitions, assigned sections, and categories.</p>
         </div>
-        <a href="{{ route('admin.programs.create') }}" class="btn btn-teal text-white shadow-sm" style="background-color: #9b111e;">
-            <i class="bi bi-calendar-plus-fill me-1"></i> Add New Program
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.registrations.program-form-pdf', ['section_id' => request('section_id'), 'stage_type' => request('stage_type', 'stage')]) }}"
+                target="_blank"
+                class="btn btn-outline-danger shadow-sm">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download Call Sheet Form
+            </a>
+            <a href="{{ route('admin.programs.create') }}" class="btn btn-teal text-white shadow-sm" style="background-color: #9b111e;">
+                <i class="bi bi-calendar-plus-fill me-1"></i> Add New Program
+            </a>
+        </div>
     </div>
 
     <!-- Filters -->

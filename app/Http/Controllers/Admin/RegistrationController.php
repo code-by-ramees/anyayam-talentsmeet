@@ -373,4 +373,103 @@ class RegistrationController extends Controller
             'selectedSection'
         ));
     }
+
+    /**
+     * Printable / Save-as-PDF Program Call Sheet Form
+     * Columns: NO | PROGRAMME | PARTICIPATE NO | PARTICIPATE NAME | GROUP | CHEST NO | CODE LETTER | REMARK
+     */
+    public function programFormPdf(Request $request)
+    {
+        $festName = Setting::get('fest_name', "Masa Talents' Meet 26");
+        $collegeName = Setting::get('college_name', "Shamsul Ulama Islamic & Arts College");
+
+        $sections = Section::where('status', true)->orderBy('id')->get();
+        $allPrograms = Program::with('section')
+            ->where('status', '!=', 'cancelled')
+            ->orderBy('section_id')
+            ->orderBy('name')
+            ->get();
+
+        $sectionId = $request->query('section_id');
+        $stageType = $request->query('stage_type', 'stage'); // 'stage', 'non_stage', 'all'
+        $programId = $request->query('program_id');
+        $groupId = $request->query('group_id');
+        $showAssignedCodes = $request->boolean('show_codes', false);
+        $groups = Group::where('status', 'active')->orderBy('name')->get();
+
+        $programsQuery = Program::with([
+            'section',
+            'category',
+            'registrations' => function ($q) use ($groupId) {
+                if ($groupId) {
+                    $q->where('group_id', (int) $groupId);
+                }
+                $q->with(['member', 'group']);
+            },
+        ])->where('status', '!=', 'cancelled');
+
+        if ($sectionId) {
+            $programsQuery->where('section_id', (int) $sectionId);
+        }
+
+        if (in_array($stageType, ['stage', 'non_stage'], true)) {
+            $programsQuery->where('stage_type', $stageType);
+        }
+
+        if ($programId) {
+            $programsQuery->where('id', (int) $programId);
+        }
+
+        $programs = $programsQuery->orderBy('section_id')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($prog) {
+                $sortedRegs = $prog->registrations->sortBy(function ($reg) {
+                    $chest = trim((string) ($reg->chest_number ?? $reg->member->chest_number ?? ''));
+                    $numKey = ($chest !== '' && is_numeric($chest)) ? sprintf('0_%010d', (int) $chest) : ('1_' . ($chest ?: 'ZZZZ'));
+                    return $numKey . '_' . ($reg->member->name ?? '');
+                })->values();
+
+                $prog->setRelation('registrations', $sortedRegs);
+                return $prog;
+            })
+            ->filter(fn($prog) => $prog->registrations->isNotEmpty())
+            ->values();
+
+        $selectedSection = $sectionId ? $sections->firstWhere('id', (int) $sectionId) : null;
+        $selectedGroup = $groupId ? $groups->firstWhere('id', (int) $groupId) : null;
+
+        // Group sheets by Section when viewing all sections so each section prints with its own header,
+        // or single sheet when filtered to a section or specific program.
+        $sectionGroups = $programs->groupBy('section_id')->map(function ($items) use ($stageType) {
+            $secName = strtoupper($items->first()->section->name ?? 'GENERAL');
+            $stageLabel = match ($stageType) {
+                'stage' => 'ON STAGE',
+                'non_stage' => 'OFF STAGE',
+                default => 'ALL PROGRAMS',
+            };
+
+            return [
+                'title' => "{$secName} {$stageLabel}",
+                'section_name' => $items->first()->section->name ?? 'General',
+                'programs' => $items->values(),
+            ];
+        })->values();
+
+        return view('admin.registrations.program-form-pdf', compact(
+            'festName',
+            'collegeName',
+            'sections',
+            'groups',
+            'allPrograms',
+            'sectionGroups',
+            'sectionId',
+            'stageType',
+            'programId',
+            'groupId',
+            'selectedSection',
+            'selectedGroup',
+            'showAssignedCodes'
+        ));
+    }
 }

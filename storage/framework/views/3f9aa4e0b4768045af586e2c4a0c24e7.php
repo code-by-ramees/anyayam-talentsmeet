@@ -52,7 +52,7 @@
 </div>
 
 <?php $__env->startPush('scripts'); ?>
-<?php if (! $__env->hasRenderedOnce('1de3dccf-1b3f-47e9-9381-5ab3cec1b482')): $__env->markAsRenderedOnce('1de3dccf-1b3f-47e9-9381-5ab3cec1b482'); ?>
+<?php if (! $__env->hasRenderedOnce('4da4a04e-2680-430a-aa94-cb6a0bc55158')): $__env->markAsRenderedOnce('4da4a04e-2680-430a-aa94-cb6a0bc55158'); ?>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <?php endif; ?>
