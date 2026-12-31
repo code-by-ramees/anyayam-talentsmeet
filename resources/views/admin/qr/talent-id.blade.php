@@ -117,7 +117,7 @@
             margin-bottom: 6px;
         }
 
-        /* Scalloped Seam between Red & Off-White Panels */
+        /* Scalloped Seam between Left & Right Panels */
         .talent-scallop-seam {
             position: absolute;
             top: 0;
@@ -127,6 +127,32 @@
             margin-left: -6px;
             z-index: 4;
             pointer-events: none;
+        }
+
+        /* ── On-Stage Theme (Teal + Paisley Background) ────────────── */
+        .talent-card-stage {
+            background: #faf9f7;
+        }
+        .talent-card-stage .talent-left {
+            background: #008c8e;
+        }
+        .talent-card-stage .talent-left-watermark {
+            opacity: 0.85;
+        }
+        .talent-card-stage .talent-left-dash {
+            border-bottom: none;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, #111827 0 12px, #8f0000 12px 24px, #cbd5e1 24px 30px);
+            opacity: 0.85;
+        }
+        .talent-card-stage .talent-right {
+            background-color: #fbfbfa;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23e2e0da' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M24 16c10 0 18 8 18 19 0 9-7 17-16 17-8 0-14-6-14-14 0-6 4-11 9-12 3-1 5 2 3 5-2 3-1 7 3 8 4 1 8-3 8-8 0-6-5-11-11-11-5 0-9 3-11 7'/%3E%3Cpath d='M67 52c8 2 13 10 11 19-2 8-10 13-18 11-7-2-11-9-9-16 2-5 7-8 12-7 3 1 3 4 1 6-2 2-1 6 2 7 4 1 8-2 9-7 1-5-2-10-8-13'/%3E%3Ccircle cx='66' cy='22' r='7'/%3E%3Ccircle cx='66' cy='22' r='2.5'/%3E%3Cpath d='M16 70c4-4 10-4 14 0-4 4-10 4-14 0z'/%3E%3Cpath d='M46 12c3-3 7-3 10 0'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 90px 90px;
+        }
+        .talent-card-stage .talent-qr-wrap {
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
 
         /* Right Cream Paper Panel */
@@ -434,15 +460,16 @@
                         ->filter(fn ($r) => $r->program && $r->program->stage_type === $stageType)
                         ->map(fn ($r) => $r->program->name)
                         ->values();
-                    $eventLabel = $stageType === 'non_stage' ? 'Off-Stage Event :' : 'Stage Event :';
-                    $sideSubLabel = $stageType === 'non_stage' ? 'Off-Stage' : 'Stage';
+                    $eventLabel = $stageType === 'non_stage' ? 'Off-Stage Event :' : 'ON-Stage Event :';
+                    $sideSubLabel = $stageType === 'non_stage' ? 'Off-Stage' : 'On-Stage';
+                    $seamColor = $stageType === 'non_stage' ? '#8f0000' : '#008c8e';
                     $cardId = 'talent-card-' . $member->id;
                     $fileSlug = preg_replace('/[^a-zA-Z0-9_-]/', '_', ($member->chest_number ?: $member->id) . '_' . $member->name . '_' . $sideSubLabel);
                 @endphp
 
                 <div class="card-unit">
-                    <div class="talent-card" id="{{ $cardId }}">
-                        <!-- Left Crimson Panel -->
+                    <div class="talent-card {{ $stageType === 'stage' ? 'talent-card-stage' : '' }}" id="{{ $cardId }}">
+                        <!-- Left Identity Panel -->
                         <div class="talent-left">
                             <img src="{{ asset('images/anyayam-title-white.png') }}"
                                 alt="Anyayam"
@@ -465,7 +492,7 @@
                         <!-- Scalloped Seam Divider -->
                         <svg class="talent-scallop-seam" viewBox="0 0 12 360" preserveAspectRatio="none">
                             @for($y = 8; $y < 360; $y += 16)
-                                <circle cx="4" cy="{{ $y }}" r="5.5" fill="#8f0000"/>
+                                <circle cx="4" cy="{{ $y }}" r="5.5" fill="{{ $seamColor }}"/>
                             @endfor
                         </svg>
 
