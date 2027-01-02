@@ -31,6 +31,24 @@ class PortalController extends Controller
     }
 
     /**
+     * Convert a stage code letter (A..Z, AA..) back to its zero-based index.
+     */
+    public static function stageCodeToIndex(string $code): int
+    {
+        $clean = strtoupper(trim($code));
+        if ($clean === '') {
+            return -1;
+        }
+
+        $index = 0;
+        for ($i = 0, $len = strlen($clean); $i < $len; $i++) {
+            $index = $index * 26 + (ord($clean[$i]) - 64);
+        }
+
+        return $index - 1;
+    }
+
+    /**
      * Generate a list of N stage codes starting from A.
      */
     public static function buildCodePool(int $count): array
@@ -41,6 +59,64 @@ class PortalController extends Controller
         }
 
         return $pool;
+    }
+
+    /**
+     * Shuffle an array of codes uniformly using CSPRNG (random_int).
+     */
+    public static function shuffleCodes(array $codes): array
+    {
+        $shuffled = array_values($codes);
+        for ($i = count($shuffled) - 1; $i > 0; $i--) {
+            $j = random_int(0, $i);
+            [$shuffled[$i], $shuffled[$j]] = [$shuffled[$j], $shuffled[$i]];
+        }
+
+        return $shuffled;
+    }
+
+    /**
+     * Pick a random stage code while avoiding predictable A, B, C... in-order runs.
+     */
+    public static function pickRandomStageCode(array $available, array $usedInOrder): string
+    {
+        $pool = array_values($available);
+        $count = count($pool);
+        if ($count <= 1) {
+            return $pool[0];
+        }
+
+        $candidates = $pool;
+
+        if (empty($usedInOrder)) {
+            // Avoid giving 'A' to the very first check-in when other letters exist
+            $nonA = array_values(array_filter($candidates, fn($c) => $c !== 'A'));
+            if (!empty($nonA)) {
+                $candidates = $nonA;
+            }
+        } else {
+            $lastCode = end($usedInOrder);
+            $lastIdx = static::stageCodeToIndex((string) $lastCode);
+            $nextInOrder = static::indexToStageCode($lastIdx + 1);
+            $prevInOrder = $lastIdx > 0 ? static::indexToStageCode($lastIdx - 1) : null;
+
+            // Always avoid immediate next sequential letter (e.g. A -> B, B -> C)
+            $filtered = array_values(array_filter($candidates, fn($c) => $c !== $nextInOrder));
+
+            // If enough choices remain, also avoid immediate backward sequential (e.g. C -> B)
+            if (count($filtered) >= 2 && $prevInOrder !== null) {
+                $noAdjacent = array_values(array_filter($filtered, fn($c) => $c !== $prevInOrder));
+                if (!empty($noAdjacent)) {
+                    $filtered = $noAdjacent;
+                }
+            }
+
+            if (!empty($filtered)) {
+                $candidates = $filtered;
+            }
+        }
+
+        return $candidates[random_int(0, count($candidates) - 1)];
     }
 
     /**
@@ -98,7 +174,7 @@ class PortalController extends Controller
             });
         }
 
-        $programs = $query->get()->map(function (Program $program) {
+        $programs = $query->get()->map(function ($program) {
             $regs = $program->registrations;
             if ($program->type === 'group') {
                 $entries = $regs->groupBy(fn($r) => $r->group_id . '-' . ($r->team_number ?? 1));
@@ -234,140 +310,148 @@ class PortalController extends Controller
             ], 404);
         }
 
-        $payload = DB::transaction(function () use ($program, $member) {
-            $allRegs = ProgramRegistration::where('program_id', $program->id)
-                ->with(['member', 'group'])
-                ->lockForUpdate()
-                ->get();
+        $payload = DB::transaction(fn() => $this->assignCodeInTransaction($program, $member));
 
-            $targetReg = $allRegs->firstWhere('member_id', $member->id);
+        return response()->json($payload['body'], $payload['http_status']);
+    }
 
-            if (!$targetReg) {
-                return [
-                    'http_status' => 422,
-                    'body' => [
-                        'success' => false,
-                        'status' => 'not_registered',
-                        'message' => "{$member->name} (Chest #{$member->chest_number}) is NOT registered for {$program->name}.",
-                        'member' => [
-                            'id' => $member->id,
-                            'name' => $member->name,
-                            'chest_number' => $member->chest_number,
-                            'class_year' => $member->class_year,
-                            'group_name' => $member->group->name ?? '—',
-                            'group_color' => $member->group->color ?? '#9b111e',
-                            'section_name' => $member->section->name ?? '—',
-                        ],
-                    ],
-                ];
-            }
+    /**
+     * Execute locked code check-in and random non-sequential assignment inside a DB transaction.
+     */
+    private function assignCodeInTransaction(Program $program, Member $member): array
+    {
+        $allRegs = ProgramRegistration::where('program_id', $program->id)
+            ->with(['member', 'group'])
+            ->lockForUpdate()
+            ->get();
 
-            $isGroupEvent = $program->type === 'group';
+        $targetReg = $allRegs->firstWhere('member_id', $member->id);
 
-            if ($isGroupEvent) {
-                $entries = $allRegs->groupBy(fn($r) => $r->group_id . '-' . ($r->team_number ?? 1));
-                $totalEntries = $entries->count();
-                $teamKey = $targetReg->group_id . '-' . ($targetReg->team_number ?? 1);
-                $teamRegs = $entries->get($teamKey, collect([$targetReg]));
-            } else {
-                $totalEntries = $allRegs->count();
-                $teamRegs = collect([$targetReg]);
-            }
-
-            // If this participant (or any member of this team) already has a code assigned, return it idempotently
-            $existingCode = $teamRegs->pluck('stage_code')->filter()->first();
-            $alreadyAssigned = !empty($existingCode);
-            $wheelCodes = [];
-
-            if ($alreadyAssigned) {
-                $assignedCode = $existingCode;
-                // Backfill team rows if another teammate was missing the code
-                $now = now();
-                foreach ($teamRegs as $row) {
-                    if (empty($row->stage_code)) {
-                        $row->update([
-                            'stage_code' => $assignedCode,
-                            'checked_in_at' => $row->checked_in_at ?? $now,
-                        ]);
-                    }
-                }
-            } else {
-                $usedCodes = $allRegs->pluck('stage_code')->filter()->unique()->values()->all();
-                $pool = static::buildCodePool($totalEntries);
-                $available = array_values(array_diff($pool, $usedCodes));
-
-                if (empty($available)) {
-                    $idx = $totalEntries;
-                    do {
-                        $candidate = static::indexToStageCode($idx);
-                        $idx++;
-                    } while (in_array($candidate, $usedCodes, true));
-                    $assignedCode = $candidate;
-                    $wheelCodes = [$assignedCode];
-                } else {
-                    $assignedCode = $available[array_rand($available)];
-                    $wheelCodes = $available;
-                }
-
-                $now = now();
-                foreach ($teamRegs as $row) {
-                    $row->update([
-                        'stage_code' => $assignedCode,
-                        'checked_in_at' => $now,
-                    ]);
-                }
-
-                ActivityLog::record(
-                    'stage_checkin',
-                    "Assigned Stage Code [{$assignedCode}] to {$member->name} (#{$member->chest_number}) for {$program->name}."
-                );
-            }
-
-            // Recalculate fresh counts
-            $freshRegs = ProgramRegistration::where('program_id', $program->id)->get();
-            if ($isGroupEvent) {
-                $checkedInCount = $freshRegs
-                    ->groupBy(fn($r) => $r->group_id . '-' . ($r->team_number ?? 1))
-                    ->filter(fn($grp) => $grp->contains(fn($r) => !empty($r->stage_code)))
-                    ->count();
-            } else {
-                $checkedInCount = $freshRegs->whereNotNull('stage_code')->count();
-            }
-
+        if (!$targetReg) {
             return [
-                'http_status' => 200,
+                'http_status' => 422,
                 'body' => [
-                    'success' => true,
-                    'status' => $alreadyAssigned ? 'already_assigned' : 'assigned',
-                    'already_assigned' => $alreadyAssigned,
-                    'stage_code' => $assignedCode,
-                    'wheel_codes' => $wheelCodes,
-                    'checked_in_at' => ($teamRegs->first()->checked_in_at ?? now())->format('h:i A'),
-                    'total_entries' => $totalEntries,
-                    'checked_in_count' => $checkedInCount,
-                    'is_group_event' => $isGroupEvent,
-                    'team_number' => $targetReg->team_number,
+                    'success' => false,
+                    'status' => 'not_registered',
+                    'message' => "{$member->name} (Chest #{$member->chest_number}) is NOT registered for {$program->name}.",
                     'member' => [
                         'id' => $member->id,
                         'name' => $member->name,
                         'chest_number' => $member->chest_number,
-                        'uid' => $member->uid,
                         'class_year' => $member->class_year,
-                        'qr_code' => $member->qr_code,
                         'group_name' => $member->group->name ?? '—',
                         'group_color' => $member->group->color ?? '#9b111e',
                         'section_name' => $member->section->name ?? '—',
                     ],
-                    'team_members' => $teamRegs->map(fn($r) => [
-                        'registration_id' => $r->id,
-                        'name' => $r->member->name ?? 'Unknown',
-                        'chest_number' => $r->chest_number ?? $r->member->chest_number ?? '—',
-                    ])->values()->all(),
                 ],
             ];
-        });
+        }
 
-        return response()->json($payload['body'], $payload['http_status']);
+        $isGroupEvent = $program->type === 'group';
+
+        if ($isGroupEvent) {
+            $entries = $allRegs->groupBy(fn($r) => $r->group_id . '-' . ($r->team_number ?: 1));
+            $totalEntries = $entries->count();
+            $teamKey = $targetReg->group_id . '-' . ($targetReg->team_number ?: 1);
+            $teamRegs = $allRegs->filter(
+                fn($r) => ($r->group_id . '-' . ($r->team_number ?: 1)) === $teamKey
+            )->values();
+        } else {
+            $totalEntries = $allRegs->count();
+            $teamRegs = $allRegs->where('id', $targetReg->id)->values();
+        }
+
+        $existingCode = $teamRegs->pluck('stage_code')->filter()->first();
+        $alreadyAssigned = !empty($existingCode);
+        $wheelCodes = [];
+        $teamRegIds = $teamRegs->pluck('id')->all();
+
+        if ($alreadyAssigned) {
+            $assignedCode = (string) $existingCode;
+            $missingIds = $teamRegs->filter(fn($row) => empty($row->stage_code))->pluck('id')->all();
+            if (!empty($missingIds)) {
+                ProgramRegistration::whereIn('id', $missingIds)->update([
+                    'stage_code' => $assignedCode,
+                    'checked_in_at' => now(),
+                ]);
+            }
+        } else {
+            $assignedOrderedRegs = $allRegs
+                ->filter(fn($r) => !empty($r->stage_code))
+                ->sortBy(fn($r) => ($r->checked_in_at?->getTimestamp() ?? 0) . '_' . sprintf('%010d', $r->id));
+
+            $usedInOrder = $assignedOrderedRegs->pluck('stage_code')->unique()->values()->all();
+            $usedCodes = array_values(array_unique($usedInOrder));
+            $pool = static::buildCodePool($totalEntries);
+            $available = array_values(array_diff($pool, $usedCodes));
+
+            if (empty($available)) {
+                $idx = $totalEntries;
+                do {
+                    $candidate = static::indexToStageCode($idx);
+                    $idx++;
+                } while (in_array($candidate, $usedCodes, true));
+                $assignedCode = $candidate;
+                $wheelCodes = [$assignedCode];
+            } else {
+                $assignedCode = static::pickRandomStageCode($available, $usedInOrder);
+                $wheelCodes = static::shuffleCodes($available);
+            }
+
+            ProgramRegistration::whereIn('id', $teamRegIds)->update([
+                'stage_code' => $assignedCode,
+                'checked_in_at' => now(),
+            ]);
+
+            ActivityLog::record(
+                'stage_checkin',
+                "Assigned Stage Code [{$assignedCode}] to {$member->name} (#{$member->chest_number}) for {$program->name}."
+            );
+        }
+
+        $freshRegs = ProgramRegistration::where('program_id', $program->id)->get();
+        if ($isGroupEvent) {
+            $checkedInCount = $freshRegs
+                ->groupBy(fn($r) => $r->group_id . '-' . ($r->team_number ?: 1))
+                ->filter(fn($grp) => $grp->contains(fn($r) => !empty($r->stage_code)))
+                ->count();
+        } else {
+            $checkedInCount = $freshRegs->whereNotNull('stage_code')->count();
+        }
+
+        $checkedAtFormatted = ($teamRegs->first()?->checked_in_at ?? now())->format('h:i A');
+
+        return [
+            'http_status' => 200,
+            'body' => [
+                'success' => true,
+                'status' => $alreadyAssigned ? 'already_assigned' : 'assigned',
+                'already_assigned' => $alreadyAssigned,
+                'stage_code' => $assignedCode,
+                'wheel_codes' => $wheelCodes,
+                'checked_in_at' => $checkedAtFormatted,
+                'total_entries' => $totalEntries,
+                'checked_in_count' => $checkedInCount,
+                'is_group_event' => $isGroupEvent,
+                'team_number' => $targetReg->team_number,
+                'member' => [
+                    'id' => $member->id,
+                    'name' => $member->name,
+                    'chest_number' => $member->chest_number,
+                    'uid' => $member->uid,
+                    'class_year' => $member->class_year,
+                    'qr_code' => $member->qr_code,
+                    'group_name' => $member->group->name ?? '—',
+                    'group_color' => $member->group->color ?? '#9b111e',
+                    'section_name' => $member->section->name ?? '—',
+                ],
+                'team_members' => $teamRegs->map(fn($r) => [
+                    'registration_id' => $r->id,
+                    'name' => $r->member->name ?? 'Unknown',
+                    'chest_number' => $r->chest_number ?? $r->member->chest_number ?? '—',
+                ])->values()->all(),
+            ],
+        ];
     }
 
     /**
@@ -385,7 +469,7 @@ class PortalController extends Controller
             ProgramRegistration::where('program_id', $program->id)
                 ->where('group_id', $registration->group_id)
                 ->where(function ($q) use ($registration) {
-                    if ($registration->team_number === null) {
+                    if (!$registration->team_number) {
                         $q->whereNull('team_number');
                     } else {
                         $q->where('team_number', $registration->team_number);
